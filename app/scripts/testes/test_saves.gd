@@ -23,6 +23,7 @@ func _ready() -> void:
 	_gravar_troca_o_conteudo()
 	_falha_preserva_o_anterior()
 	_copia_nao_apaga_copia()
+	_core_atualizado_substitui_o_antigo()
 	_config_ilegivel_e_guardada()
 	_mesmo_nome_nao_divide_arquivos()
 	_migracao_copia_uma_vez()
@@ -66,6 +67,21 @@ func _copia_nao_apaga_copia() -> void:
 
 ## Só onde não há configuração (CI, `XDG_DATA_HOME` temporário): o caminho é fixo,
 ## e o teste não pode mexer na de quem desenvolve.
+func _core_atualizado_substitui_o_antigo() -> void:
+	var origem := PASTA + "/novo/core.so"
+	var copia := PASTA + "/copia/core.so"
+	DirAccess.make_dir_recursive_absolute(origem.get_base_dir())
+	Gravacao.escrever(origem, "versao 1".to_utf8_buffer())
+	_checar(EmuCore._copiar_se_mudou(origem, copia), "core: a primeira cópia é feita")
+	Gravacao.escrever(origem, "versao 2".to_utf8_buffer())
+	EmuCore._copiar_se_mudou(origem, copia)
+	_checar(FileAccess.get_file_as_string(copia) == "versao 2",
+			"core: atualizado com o mesmo tamanho, a cópia acompanha")
+	_checar(not EmuCore._copiar_se_mudou(PASTA + "/nao_existe.so", copia)
+			and FileAccess.get_file_as_string(copia) == "versao 2",
+			"core: origem ilegível não estraga a cópia que havia")
+
+
 func _config_ilegivel_e_guardada() -> void:
 	var alvo := ConfigEmu.ARQUIVO
 	var copia := alvo + ".bak"

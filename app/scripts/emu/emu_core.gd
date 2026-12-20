@@ -953,24 +953,25 @@ func _preparar_core(core_path: String) -> String:
 	# Já é a nossa cópia: copiar sobre si mesmo truncaria o arquivo.
 	if core_path == ProjectSettings.globalize_path(destino):
 		return core_path
-	DirAccess.make_dir_recursive_absolute("user://cores")
-	# Copia só se ainda não existe ou se o tamanho difere (core atualizado).
-	var precisa_copiar := true
-	if FileAccess.file_exists(destino):
-		var a := FileAccess.open(core_path, FileAccess.READ)
-		var b := FileAccess.open(destino, FileAccess.READ)
-		if a != null and b != null and a.get_length() == b.get_length():
-			precisa_copiar = false
-	if precisa_copiar:
-		var src := FileAccess.open(core_path, FileAccess.READ)
-		if src == null:
-			push_error("EmuCore: não abriu o core em " + core_path)
+	if not _copiar_se_mudou(core_path, destino):
+		push_error("EmuCore: não consegui copiar o core %s" % core_path)
+		# A cópia anterior, se houver, continua inteira e serve.
+		if not FileAccess.file_exists(destino):
 			return core_path
-		var bytes := src.get_buffer(src.get_length())
-		var dst := FileAccess.open(destino, FileAccess.WRITE)
-		dst.store_buffer(bytes)
-		dst.close()
 	return ProjectSettings.globalize_path(destino)
+
+
+## Deixa `destino` igual a `origem`. Compara o **conteúdo**: um core atualizado pode
+## ter o mesmo tamanho do anterior, e a data não serve, porque copiar por USB
+## costuma preservar a do arquivo original.
+static func _copiar_se_mudou(origem: String, destino: String) -> bool:
+	var novo := FileAccess.get_file_as_bytes(origem)
+	if novo.is_empty():
+		return false
+	if FileAccess.file_exists(destino) and FileAccess.get_file_as_bytes(destino) == novo:
+		return true
+	DirAccess.make_dir_recursive_absolute(destino.get_base_dir())
+	return Gravacao.gravar(destino, novo) == OK
 
 
 func _exit_tree() -> void:
