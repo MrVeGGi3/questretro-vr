@@ -16,9 +16,15 @@ extends PagBase
 var _baixador: BaixadorCores
 var _lista: VBoxContainer
 var _aviso: Label
+## O resultado da última ação. Separado do `_aviso` porque aquele fala da licença e
+## precisa continuar visível antes de cada download.
+var _recado: Label
 var _banner: Control
 ## Estado por sistema, só para a linha saber o que desenhar enquanto baixa.
 var _andamento := {}
+## Rótulo de progresso de cada linha em download, para o texto mudar sem refazer a
+## linha: recriada a cada quadro, ela levava junto o botão "Parar" no meio do clique.
+var _rotulos := {}
 
 
 func _init() -> void:
@@ -37,6 +43,11 @@ func _init() -> void:
 	_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	conteudo.add_child(_aviso)
 
+	_recado = Label.new()
+	_recado.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_recado.visible = false
+	conteudo.add_child(_recado)
+
 	_lista = VBoxContainer.new()
 	_lista.add_theme_constant_override("separation", 10)
 	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -54,8 +65,7 @@ func _init() -> void:
 ## Rechamada sempre que o menu abre: um core pode ter sido copiado à mão desde a
 ## última vez, e a página não pode contradizer a pasta.
 func atualizar() -> void:
-	for filho in _lista.get_children():
-		filho.queue_free()
+	_limpar_lista()
 
 	if not Armazenamento.ativo():
 		# No desktop os cores vêm por `res://cores` e o fluxo de desenvolvimento já
@@ -67,9 +77,25 @@ func atualizar() -> void:
 	_banner.visible = not NavegadorRoms.tem_permissao()
 
 	_aviso.text = "CORES_AVISO"
+	_montar_lista()
 
+
+func _limpar_lista() -> void:
+	_rotulos.clear()
+	for filho in _lista.get_children():
+		filho.queue_free()
+
+
+func _montar_lista() -> void:
+	_limpar_lista()
 	for sistema: String in EmuCore.CORES:
 		_lista.add_child(_linha(sistema))
+
+
+## Fica na tela até a próxima ação: um download pode terminar com o menu fechado.
+func _dizer(msg: String) -> void:
+	_recado.text = msg
+	_recado.visible = not msg.is_empty()
 
 
 ## Avisa **antes** de a pessoa tentar, e não depois de falhar.
@@ -133,7 +159,9 @@ func _linha(sistema: String) -> Control:
 	var presente := not caminho.is_empty()
 
 	if _andamento.has(sistema):
-		topo.add_child(WidgetsVR.mono(_andamento[sistema]))
+		var rotulo := WidgetsVR.mono(_andamento[sistema])
+		_rotulos[sistema] = rotulo
+		topo.add_child(rotulo)
 		var bt_cancelar := WidgetsVR.botao("CORES_PARAR")
 		bt_cancelar.custom_minimum_size.x = 0
 		bt_cancelar.pressed.connect(_baixador.cancelar)
@@ -172,14 +200,16 @@ func _linha(sistema: String) -> Control:
 
 func _baixar(sistema: String) -> void:
 	if _baixador.ocupado():
-		_aviso.text = "CORES_UM_POR_VEZ"
+		_dizer("CORES_UM_POR_VEZ")
 		return
+	_dizer("")
 	_andamento[sistema] = tr("CORES_INICIANDO")
 	_baixador.baixar(sistema)
 	atualizar()
 
 
 func _remover(sistema: String, caminho: String) -> void:
+	_dizer("")
 	DirAccess.remove_absolute(caminho)
 	print("Cores: removido %s (%s)" % [caminho.get_file(), sistema])
 	atualizar()
@@ -192,21 +222,19 @@ func _ao_progredir(sistema: String, recebido: int, total: int) -> void:
 		_andamento[sistema] = tr("CORES_PROGRESSO_PCT") % int(float(recebido) * 100.0 / float(total))
 	else:
 		_andamento[sistema] = tr("CORES_PROGRESSO_KB") % int(recebido / 1024.0)
-	for filho in _lista.get_children():
-		filho.queue_free()
-	for s: String in EmuCore.CORES:
-		_lista.add_child(_linha(s))
+	if _rotulos.has(sistema):
+		(_rotulos[sistema] as Label).text = _andamento[sistema]
 
 
 func _ao_concluir(sistema: String, caminho: String) -> void:
 	_andamento.erase(sistema)
 	print("Cores: %s baixado (%s)" % [sistema, caminho])
-	_aviso.text = tr("CORES_PRONTO") % NavegadorRoms.nome_sistema(sistema)
+	_dizer(tr("CORES_PRONTO") % NavegadorRoms.nome_sistema(sistema))
 	atualizar()
 
 
 func _ao_falhar(sistema: String, msg: String) -> void:
 	_andamento.erase(sistema)
 	push_warning("Cores: %s falhou — %s" % [sistema, msg])
-	_aviso.text = "%s: %s" % [NavegadorRoms.nome_sistema(sistema), msg]
+	_dizer("%s: %s" % [NavegadorRoms.nome_sistema(sistema), msg])
 	atualizar()

@@ -27,7 +27,7 @@ const PAGINAS := MenuRaiz.ABAS
 ## É **piso**, e não igualdade como no `test_sala`, porque aqui o número sobe de
 ## forma legítima: com `-- --rom` os dois blocos que hoje saem PULADO passam a
 ## conferir de verdade. Igualdade reprovaria justamente a execução mais completa.
-const CONFERENCIAS_MIN := 149
+const CONFERENCIAS_MIN := 179
 
 ## Onde moram as strings da interface. O teste lê o **CSV**, e não os
 ## `.translation` gerados: é o arquivo que uma pessoa edita, e é nele que uma
@@ -76,6 +76,7 @@ func _ready() -> void:
 	_testar_diretorio_de_sistema()
 	_testar_abas_completas(cfg, emu)
 	_testar_baixador_de_cores()
+	await _testar_pagina_cores()
 	_testar_csv_de_traducao()
 	_testar_sem_chave_na_tela(cfg, emu)
 	await _testar_alcance_com_barreira(cfg, emu)
@@ -1103,6 +1104,49 @@ func _testar_baixador_de_cores() -> void:
 	_conferir(not FileAccess.file_exists(destino + BaixadorCores.SUFIXO_PARCIAL),
 			"nem sobra arquivo parcial")
 	DirAccess.remove_absolute(zip_ruim)
+
+
+## A página Cores durante e depois de um download, sem rede: os sinais do baixador
+## são chamados à mão.
+func _testar_pagina_cores() -> void:
+	var pag := PagCores.new()
+	add_child(pag)
+	await get_tree().process_frame
+
+	pag._baixador._sistema = "snes"
+	pag._andamento["snes"] = "…"
+	pag._montar_lista()
+	await get_tree().process_frame
+	var rotulo: Label = pag._rotulos["snes"]
+	var parar: Button = null
+	for no in rotulo.get_parent().get_children():
+		if no is Button:
+			parar = no
+
+	for pct in [10, 40, 70]:
+		pag._ao_progredir("snes", pct, 100)
+		await get_tree().process_frame
+	_conferir(is_instance_valid(parar) and parar.is_inside_tree(),
+			"o botão Parar sobrevive ao progresso")
+	_conferir(is_instance_valid(rotulo) and rotulo.text.contains("70"), "e a porcentagem anda")
+	if is_instance_valid(parar):
+		parar.pressed.emit()
+	_conferir(not pag._baixador.ocupado(), "Parar interrompe o download")
+	_conferir(pag._recado.visible and pag._recado.text.contains(tr("BAIXADOR_CANCELADO")),
+			"e a página diz que parou")
+
+	pag._ao_falhar("snes", "sem internet")
+	_conferir(pag._recado.visible and pag._recado.text.contains("sem internet"),
+			"o erro do download fica na tela")
+	pag._ao_concluir("snes", "x.so")
+	var pronto := tr("CORES_PRONTO") % NavegadorRoms.nome_sistema("snes")
+	_conferir(pag._recado.text == pronto, "e o sucesso também")
+	pag.atualizar()
+	_conferir(pag._recado.visible and pag._recado.text == pronto, "inclusive ao reabrir o menu")
+	_conferir(not pag._aviso.text.is_empty(), "sem tomar o lugar do aviso de licença")
+
+	pag.queue_free()
+	await get_tree().process_frame
 
 
 ## O CSV de tradução está completo e sem repetição.
