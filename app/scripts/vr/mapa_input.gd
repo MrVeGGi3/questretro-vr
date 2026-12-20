@@ -59,6 +59,18 @@ static func chave(sistema: String, origem: String) -> String:
 	return "input/mapa_%s_%s" % [sistema, origem]
 
 
+## Como `chave()`, mas para quem aponta com a mão dada. No DS o gatilho dessa mão é a
+## caneta, e o mapa foi feito para a direita: apontando com a esquerda, os gatilhos
+## trocam de papel. Sem isto cada toque apertava L, e só desligá-lo deixaria o
+## canhoto sem L nenhum.
+static func chave_da_mao(sistema: String, origem: String, aponta_esquerda: bool) -> String:
+	if aponta_esquerda and NavegadorRoms.tem_duas_telas(sistema):
+		match origem:
+			"esq_trigger": return chave(sistema, "dir_trigger")
+			"dir_trigger": return chave(sistema, "esq_trigger")
+	return chave(sistema, origem)
+
+
 ## Rótulo de uma origem, para a página não decorar a lista.
 static func rotulo(origem: String) -> String:
 	for o in ORIGENS:

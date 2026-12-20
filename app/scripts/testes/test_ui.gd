@@ -27,7 +27,7 @@ const PAGINAS := MenuRaiz.ABAS
 ## É **piso**, e não igualdade como no `test_sala`, porque aqui o número sobe de
 ## forma legítima: com `-- --rom` os dois blocos que hoje saem PULADO passam a
 ## conferir de verdade. Igualdade reprovaria justamente a execução mais completa.
-const CONFERENCIAS_MIN := 182
+const CONFERENCIAS_MIN := 185
 
 ## Onde moram as strings da interface. O teste lê o **CSV**, e não os
 ## `.translation` gerados: é o arquivo que uma pessoa edita, e é nele que uma
@@ -68,6 +68,7 @@ func _ready() -> void:
 	_testar_perfil()
 	await _testar_botao_perfil(cfg, emu)
 	_testar_combinar()
+	_testar_gatilhos_do_canhoto()
 	await _testar_remap(cfg, emu)
 	await _testar_eixo_fixo(cfg, emu)
 	await _testar_biblioteca(cfg, emu)
@@ -661,6 +662,20 @@ func _testar_combinar() -> void:
 	# O que vem por fora (as direções do analógico no SNES) sobrevive ao mapa.
 	var pre := MapaInput.combinar(mapa, {}, {LibretroHost.JOYPAD_LEFT: true})
 	_conferir(pre[LibretroHost.JOYPAD_LEFT] == true, "as direções do analógico passam inteiras")
+
+
+## Apontando com a esquerda no DS, o gatilho dela é a caneta e o L vai para o outro.
+func _testar_gatilhos_do_canhoto() -> void:
+	var destino := func(origem: String, esquerda: bool) -> int:
+		return int(ConfigEmu.PADROES[MapaInput.chave_da_mao("nds", origem, esquerda)])
+	_conferir(destino.call("dir_trigger", false) == MapaInput.NADA
+			and destino.call("esq_trigger", false) == LibretroHost.JOYPAD_L,
+			"DS, mão direita: a caneta não aperta nada e o L fica na esquerda")
+	_conferir(destino.call("esq_trigger", true) == MapaInput.NADA
+			and destino.call("dir_trigger", true) == LibretroHost.JOYPAD_L,
+			"DS, mão esquerda: a caneta não aperta nada e o L passa para a direita")
+	_conferir(MapaInput.chave_da_mao("snes", "esq_trigger", true)
+			== MapaInput.chave("snes", "esq_trigger"), "fora do DS nada troca")
 
 
 ## O remap pela página: tocar na linha abre os destinos, tocar num destino grava.

@@ -320,6 +320,9 @@ menu, D-pad, manche e recentrar do N64, C-buttons e os ajustes de tela ficam ond
 estão — são mapa de controle, e mapa de controle já é remapeável por cartucho na
 mesma página. Espelhar os dois criaria dois lugares para consertar a mesma coisa.
 
+A exceção são os **gatilhos no DS**, que trocam de papel: o da mão que aponta é a
+caneta, e o outro fica com o L. Sem a troca, cada toque na tela apertaria L.
+
 O **guidão de nave** do N64 também não espelha, e por um motivo diferente: ele usa
 as duas mãos ao mesmo tempo e o sentido do rolamento vem da diferença entre elas.
 Trocá-las faria a nave virar ao contrário. Um volante é simétrico — quem o segura

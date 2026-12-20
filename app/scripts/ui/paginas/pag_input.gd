@@ -105,7 +105,7 @@ func _init(cfg: ConfigEmu, emu: EmuCore) -> void:
 	# ficaria mentindo até o painel ser reaberto — e o interruptor está a dois
 	# dedos da lista que ele contradiz.
 	cfg.mudou.connect(func(chave: String, _v: Variant) -> void:
-		if chave == "input/n64_guidao":
+		if chave in ["input/n64_guidao", "app/mao_aponta"]:
 			atualizar())
 
 	cfg.perfil_mudou.connect(func(_ativo: bool) -> void: _atualizar_perfil())
@@ -306,6 +306,12 @@ func atualizar() -> void:
 		_linhas.add_child(_linha_botao(sistema, entrada[0], entrada[1]))
 
 
+## A chave que esta origem usa de verdade: apontando com a esquerda, os gatilhos do
+## DS trocam de papel, e a página tem de mostrar e gravar o mesmo que o jogo lê.
+func _chave(sistema: String, origem: String) -> String:
+	return MapaInput.chave_da_mao(sistema, origem, int(_cfg.obter("app/mao_aponta")) == 1)
+
+
 ## Sistema da ROM em execução, ou "snes" quando não há ROM: a página precisa
 ## mostrar *algum* mapa, e é o do sistema que sempre está no APK.
 func _sistema() -> String:
@@ -405,7 +411,7 @@ func _linha_botao(sistema: String, origem: String, rotulo: String) -> Control:
 	seta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	linha.add_child(seta)
 
-	var id := int(_cfg.obter(MapaInput.chave(sistema, origem)))
+	var id := int(_cfg.obter(_chave(sistema, origem)))
 	linha.add_child(_chip(_nome_destino(id)))
 
 	var escolhas := VBoxContainer.new()
@@ -446,7 +452,7 @@ func _grade_destinos(sistema: String, origem: String) -> Control:
 	# "Nada" primeiro: desligar uma origem é uma escolha tão válida quanto
 	# trocá-la, e é a única forma de tirar um botão do caminho sem perdê-lo.
 	var opcoes: Array = [MapaInput.NADA] + ids
-	var atual := int(_cfg.obter(MapaInput.chave(sistema, origem)))
+	var atual := int(_cfg.obter(_chave(sistema, origem)))
 
 	for id: int in opcoes:
 		var bt := Button.new()
@@ -459,7 +465,7 @@ func _grade_destinos(sistema: String, origem: String) -> Control:
 		bt.focus_mode = Control.FOCUS_NONE
 		var escolhido := id
 		bt.pressed.connect(func() -> void:
-			_cfg.definir(MapaInput.chave(sistema, origem), escolhido)
+			_cfg.definir(_chave(sistema, origem), escolhido)
 			atualizar()
 		)
 		grade.add_child(bt)

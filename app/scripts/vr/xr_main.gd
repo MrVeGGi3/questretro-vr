@@ -1128,9 +1128,10 @@ func _aplicar_mapa(sistema: String, pre: Dictionary) -> void:
 
 	var mapa := {}
 	var pressionadas := {}
+	var esquerda := int(_cfg.obter("app/mao_aponta")) == MAO_ESQUERDA
 	for entrada in MapaInput.ORIGENS:
 		var origem: String = entrada[0]
-		mapa[origem] = int(_cfg.obter(MapaInput.chave(sistema, origem)))
+		mapa[origem] = int(_cfg.obter(MapaInput.chave_da_mao(sistema, origem, esquerda)))
 		pressionadas[origem] = _origem_pressionada(origem)
 
 	var estados := MapaInput.combinar(mapa, pressionadas, pre)
