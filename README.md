@@ -217,7 +217,12 @@ O Sega CD precisa da BIOS do Mega CD, com os nomes que o core procura —
 `bios_CD_U.bin`, `bios_CD_E.bin`, `bios_CD_J.bin`. Sem ela o disco não abre, e o
 sintoma é tela preta em vez de erro.
 
-Onde ela vai depende de onde você está jogando, pela mesma razão dos cores:
+O save do Sega CD fica na memória interna do console, um arquivo por região
+(`user://saves/scd_U.brm`, `scd_E.brm`, `scd_J.brm`) dividido por todos os discos
+dela, como no aparelho. O core só a grava ao descarregar o jogo, então o app o
+descarrega e recarrega, no mesmo ponto, quando perde o foco ou é pausado.
+
+Onde a BIOS vai depende de onde você está jogando, pela mesma razão dos cores:
 
 | Quem | Onde põe a BIOS |
 |---|---|

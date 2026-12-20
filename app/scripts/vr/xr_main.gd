@@ -485,6 +485,14 @@ func _iniciar_xr() -> void:
 		get_viewport().use_xr = true
 		_xr_ativo = true
 		xr.connect(&"session_focussed", func() -> void: _sessao_com_foco = true)
+		# "Visível" vem também na abertura, antes do foco; aqui interessa a volta.
+		# É o botão Meta, por onde se fecha o app, e chega antes da pausa — que já
+		# faltou no log de um fechamento.
+		xr.connect(&"session_visible", func() -> void:
+			if _sessao_com_foco:
+				_sessao_com_foco = false
+				_emu.gravar_antes_de_sair("perda de foco")
+		)
 		print("XR: OpenXR inicializado — modo VR")
 	else:
 		# Fallback plano: uma câmera comum para rodar no desktop sem headset.

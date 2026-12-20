@@ -6,6 +6,9 @@ extends Node
 ##
 ## A parte do Mega Drive precisa do core, em `app/cores/` ou por `-- --core
 ## /caminho/genesis_plus_gx_libretro.so`. Sem ele, ela é **pulada**, e o teste diz.
+##
+## A do Sega CD pede também um disco e a pasta das BIOS: `--disco jogo.chd --bios
+## /pasta`. Nenhum dos dois pode vir no repositório, então na CI ela é sempre pulada.
 
 const PASTA := "user://teste_saves"
 const ROM := PASTA + "/teste_saves_cartucho.md"
@@ -24,6 +27,7 @@ func _ready() -> void:
 	_mesmo_nome_nao_divide_arquivos()
 	_migracao_copia_uma_vez()
 	_mega_drive_atravessa_sessoes()
+	_sega_cd_grava_sem_fechar()
 	_segundo_core_e_recusado()
 
 	_apagar_pasta(PASTA)
@@ -175,6 +179,82 @@ func _mega_drive_atravessa_sessoes() -> void:
 	_checar(FileAccess.file_exists(srm + ".bak"), "o .srm aparado ganhou cópia antes de ser trocado")
 	_checar(not FileAccess.file_exists(srm + ".bak2"), "e só ele: o inteiro não gera cópia")
 	_apagar_saves_do_cartucho(srm)
+
+
+## O core só grava a memória interna do Sega CD ao descarregar o jogo, e no Quest o
+## app morre antes. Gravá-la no meio não pode mudar o jogo.
+##
+## O som é comparado com o de um save state carregado, e não com o do jogo direto:
+## todo `load_state` deste core desloca o reamostrador em cerca de uma amostra.
+func _sega_cd_grava_sem_fechar() -> void:
+	var core := _arg("--core", "")
+	if core.is_empty():
+		core = EmuCore.CORES["megadrive"]["desktop"]
+	var disco := _arg("--disco", "")
+	var bios := _arg("--bios", "")
+	if not FileAccess.file_exists(core) or disco.is_empty() or bios.is_empty():
+		print("  PULADO Sega CD: precisa do core, de --disco e de --bios")
+		return
+
+	# Sem arquivo nenhum, o core formata a memória ao abrir. Aparecer um `scd_*.brm`
+	# é a prova de que ela foi gravada.
+	var nomes := ["scd_E.brm", "scd_U.brm", "scd_J.brm"]
+	for nome: String in nomes:
+		if FileAccess.file_exists(EmuCore.PASTA_SAVES.path_join(nome)):
+			print("  PULADO Sega CD: já existe %s, e este teste o trocaria" % nome)
+			return
+	var ha_arquivo := func() -> bool:
+		return nomes.any(func(n: String) -> bool:
+			return FileAccess.file_exists(EmuCore.PASTA_SAVES.path_join(n)))
+
+	var emu := EmuCore.new()
+	add_child(emu)
+	emu.set_process(false)
+	emu._host = LibretroHost.new()
+	emu._host.set_system_dir(bios)
+	emu._host.load_core(ProjectSettings.globalize_path(core))
+	if not _checar(emu._host.load_rom(disco), "Sega CD: abrir o disco"):
+		emu.free()
+		return
+	emu._apos_carregar_rom(disco)
+	emu._rodando = true
+
+	_rodar_e_resumir(emu, 1500)
+	_checar(not ha_arquivo.call(), "Sega CD: jogando, o core não grava nada sozinho")
+	var ponto: PackedByteArray = emu._host.save_state()
+	var direto := _rodar_e_resumir(emu, 600)
+	emu._host.load_state(ponto)
+	var de_estado := _rodar_e_resumir(emu, 600)
+	emu._host.load_state(ponto)
+	_checar(emu.gravar_memoria_cd(), "Sega CD: gravar no meio do jogo")
+	_checar(ha_arquivo.call(), "Sega CD: e o arquivo aparece, com o jogo aberto")
+	var depois := _rodar_e_resumir(emu, 600)
+	_checar(depois[0] == direto[0], "Sega CD: a imagem segue idêntica por 600 quadros")
+	_checar(depois[1] == de_estado[1], "Sega CD: e o som, igual ao de um save state")
+	emu.gravar_memoria_cd()
+	_checar(not emu.gravar_memoria_cd(), "Sega CD: sem quadro novo, não recarrega à toa")
+	emu.free()
+	for nome: String in nomes + ["4Mbit_cart.brm"]:
+		DirAccess.remove_absolute(EmuCore.PASTA_SAVES.path_join(nome))
+
+
+## Resumo da imagem e do som, nesta ordem.
+func _rodar_e_resumir(emu: EmuCore, quadros: int) -> Array[String]:
+	var imagem := HashingContext.new()
+	imagem.start(HashingContext.HASH_MD5)
+	var audio := HashingContext.new()
+	audio.start(HashingContext.HASH_MD5)
+	for i in quadros:
+		emu.set_button(0, LibretroHost.JOYPAD_START, i % 90 < 5)
+		emu._host.run_frame()
+		emu._passos_desde_cd += 1
+		var img: Image = emu._host.get_frame()
+		if img != null:
+			imagem.update(img.get_data())
+		var som: PackedVector2Array = emu._host.get_audio()
+		if not som.is_empty():
+			audio.update(som.to_byte_array())
+	return [imagem.finish().hex_encode(), audio.finish().hex_encode()]
 
 
 ## Dois hosts com o mesmo core dividem as globais da biblioteca: o segundo

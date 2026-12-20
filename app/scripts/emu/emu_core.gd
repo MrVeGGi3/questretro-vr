@@ -198,6 +198,7 @@ var _audio_pb: AudioStreamGeneratorPlayback
 var _rodando := false
 
 var _sram_disco := PackedByteArray()   ## o que já está gravado, para comparar
+var _passos_desde_cd := 0   ## frames desde a última `gravar_memoria_cd`
 var _sram_inteira := 0   ## tamanho da bateria ao abrir a ROM; ver `_completar_sram`
 var _desde_sram := 0.0
 
@@ -725,18 +726,64 @@ func _process(delta: float) -> void:
 		gravar_sram()
 
 
+## Se o jogo é de Sega CD. O sistema não responde: cartucho de Mega Drive e disco
+## dividem o mesmo core e o mesmo nome.
+func _e_disco() -> bool:
+	return sistema == "megadrive" and rom_atual.get_extension().to_lower() in ["chd", "cue"]
+
+
+## Faz o core gravar a memória interna do Sega CD (`scd_*.brm`), e o jogo segue de
+## onde estava.
+##
+## O genesis_plus_gx só a grava em `retro_unload_game`, e no Quest o app é morto
+## antes disso. Ela não aparece em `get_memory` nem no save state, então não há como
+## gravá-la por fora: o jeito é descarregar e voltar pelo estado.
+##
+## Devolve false quando não havia o que fazer, ou quando não dava para voltar.
+func gravar_memoria_cd() -> bool:
+	if not _rodando or _host == null or not _e_disco() or _passos_desde_cd == 0:
+		return false
+	var estado := _host.save_state()
+	if estado.is_empty():
+		push_error("EmuCore: sem save state, a memória do Sega CD só sai ao fechar o jogo")
+		return false
+
+	_host.unload_rom()
+	if not _host.load_rom(rom_atual):
+		# O save já está no disco; o que se perde é o jogo aberto.
+		_rodando = false
+		falhou.emit(tr("EMU_FALHA_CARREGAR_ROM") % rom_atual.get_file())
+		rom_atual = ""
+		sistema = ""
+		return false
+	if not _host.load_state(estado):
+		push_error("EmuCore: o Sega CD não voltou ao ponto em que estava")
+	_passos_desde_cd = 0
+	return true
+
+
+## Tudo o que o jogo guardou e ainda só existe na memória. Para os momentos em que
+## o app pode não voltar.
+func gravar_antes_de_sair(quem: String) -> void:
+	# Impresso porque este gatilho é invisível de qualquer outra forma: ele só
+	# dispara quando ninguém está olhando a tela, e o que ele faz (ou deixa de
+	# fazer) só aparece na sessão seguinte, como progresso perdido. No logcat
+	# a linha responde de uma vez se a notificação chegou e se havia o que
+	# gravar.
+	print("EmuCore: %s — SRAM %s" % [quem, "gravada" if gravar_sram() else "sem mudança"])
+	var t := Time.get_ticks_msec()
+	if gravar_memoria_cd():
+		print("EmuCore: %s — memória do Sega CD descarregada em %d ms" % [
+				quem, Time.get_ticks_msec() - t])
+
+
 func _notification(what: int) -> void:
 	# APPLICATION_PAUSED é o caso do Quest: tirar o headset suspende o app e o
 	# Android pode matá-lo sem mais aviso. É a última chance de gravar — e é
 	# assim que a maioria das sessões termina no headset, não pelo botão de sair.
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
-		# Impresso porque este gatilho é invisível de qualquer outra forma: ele só
-		# dispara quando ninguém está olhando a tela, e o que ele faz (ou deixa de
-		# fazer) só aparece na sessão seguinte, como progresso perdido. No logcat
-		# a linha responde de uma vez se a notificação chegou e se havia o que
-		# gravar.
-		var quem := "pausa" if what == NOTIFICATION_APPLICATION_PAUSED else "fechamento"
-		print("EmuCore: %s — SRAM %s" % [quem, "gravada" if gravar_sram() else "sem mudança"])
+		gravar_antes_de_sair(
+				"pausa" if what == NOTIFICATION_APPLICATION_PAUSED else "fechamento")
 
 
 # ---------------------------------------------------------------------------
@@ -758,6 +805,7 @@ func step() -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	_host.run_frame()
+	_passos_desde_cd += 1
 	var t1 := Time.get_ticks_usec()
 	_atualizar_video()
 	var t2 := Time.get_ticks_usec()
