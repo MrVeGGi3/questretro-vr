@@ -251,7 +251,7 @@ func _perfilavel(chave: String) -> bool:
 # ---------------------------------------------------------------------------
 # Perfil por cartucho
 # ---------------------------------------------------------------------------
-## Um arquivo por jogo, `user://perfis/<id>.cfg` — o mesmo id que nomeia o
+## Um arquivo por jogo, `user://perfis/<console>/<jogo>.cfg` — o mesmo id que nomeia o
 ## `.srm` e os slots de estado, então os arquivos de um cartucho ficam todos com
 ## o mesmo nome e legíveis para quem abrir a pasta. Um arquivo único com uma
 ## seção por jogo economizaria um open, mas o nome do cartucho viraria nome de
@@ -352,12 +352,13 @@ func _salvar_perfil() -> void:
 	if _perfil_id.is_empty() or _overrides.is_empty():
 		_perfil_sujo = false
 		return
-	DirAccess.make_dir_recursive_absolute(PASTA_PERFIS)
+	DirAccess.make_dir_recursive_absolute(caminho_perfil(_perfil_id).get_base_dir())
 	var cfg := ConfigFile.new()
 	for chave: String in _overrides:
 		var partes := chave.split("/", false, 1)
 		cfg.set_value(partes[0], partes[1], _overrides[chave])
-	var err := cfg.save(caminho_perfil(_perfil_id))
+	var err := Gravacao.gravar(caminho_perfil(_perfil_id),
+			cfg.encode_to_text().to_utf8_buffer())
 	if err != OK:
 		push_error("ConfigEmu: falha ao salvar o perfil de %s (erro %d)" % [_perfil_id, err])
 	_perfil_sujo = false
@@ -409,7 +410,14 @@ func carregar() -> void:
 	_valores = PADROES.duplicate(true)
 	var cfg := ConfigFile.new()
 	if cfg.load(ARQUIVO) != OK:
-		return  # primeira execução: fica nos padrões
+		# Sem arquivo é a primeira execução. Com arquivo ilegível, sai do caminho
+		# em vez de ser apagado pelos padrões na próxima gravação: favoritos e
+		# ajustes ainda podem ser recuperados à mão.
+		if FileAccess.file_exists(ARQUIVO):
+			var copia := Gravacao.nome_de_copia(ARQUIVO)
+			DirAccess.rename_absolute(ARQUIVO, copia)
+			push_warning("ConfigEmu: configuração ilegível, guardada em " + copia)
+		return
 	for chave: String in PADROES:
 		var partes := chave.split("/", false, 1)
 		if cfg.has_section_key(partes[0], partes[1]):
@@ -430,7 +438,7 @@ func salvar() -> void:
 		for chave: String in _valores:
 			var partes := chave.split("/", false, 1)
 			cfg.set_value(partes[0], partes[1], _valores[chave])
-		var err := cfg.save(ARQUIVO)
+		var err := Gravacao.gravar(ARQUIVO, cfg.encode_to_text().to_utf8_buffer())
 		if err != OK:
 			push_error("ConfigEmu: falha ao salvar %s (erro %d)" % [ARQUIVO, err])
 		_sujo = false

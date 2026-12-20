@@ -193,11 +193,10 @@ static func agrupar(itens: Array) -> Dictionary:
 # ---------------------------------------------------------------------------
 
 static func salvar(itens: Array) -> void:
-	var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
-	if f == null:
-		push_warning("BibliotecaRoms: não gravei %s (erro %d)" % [ARQUIVO, FileAccess.get_open_error()])
-		return
-	f.store_string(JSON.stringify({"versao": VERSAO, "itens": itens}, "\t"))
+	var texto := JSON.stringify({"versao": VERSAO, "itens": itens}, "\t")
+	var err := Gravacao.gravar(ARQUIVO, texto.to_utf8_buffer())
+	if err != OK:
+		push_warning("BibliotecaRoms: não gravei %s (erro %d)" % [ARQUIVO, err])
 
 
 ## Índice gravado, ou vazio se não há, se está corrompido ou se é de outra

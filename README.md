@@ -466,7 +466,7 @@ morta do D-pad, guidão inteiro). Tamanho de tela, brilho e volume são
 preferência de quem joga, não do cartucho: duplicá-los por jogo só criaria
 lugares diferentes para consertar a mesma coisa.
 
-Cada perfil é um `user://perfis/<jogo>.cfg`, com o mesmo nome que o `.srm` e os
+Cada perfil é um `user://perfis/<console>/<jogo>.cfg`, com o mesmo nome que o `.srm` e os
 slots de estado daquele cartucho.
 
 ## Nintendo DS: duas telas e uma caneta
@@ -604,11 +604,20 @@ não há para onde olhar depois.
 
 **Não** versionamos ROMs (direitos autorais). Use as suas.
 
-Jogos com bateria gravam sozinhos em `user://saves/<jogo>.srm`, no mesmo formato
+Jogos com bateria gravam sozinhos em `user://saves/<console>/<jogo>.srm`, no mesmo formato
 do RetroArch — dá para levar um save de lá para cá e vice-versa. A gravação é
 automática (a cada 1 s, se algo mudou) e também ao trocar de ROM, ao fechar o app
 e quando o Quest suspende a sessão. A página **Saves** do menu mostra o tamanho
 da bateria e quando ela foi gravada pela última vez.
+
+Se um `.srm` tem tamanho diferente do que o core pede, o original fica guardado ao
+lado como `<jogo>.srm.bak` antes de ser substituído. No Mega Drive, um arquivo menor
+é completado e usado: o core corta o fim não usado da bateria, e o RetroArch grava
+assim.
+
+A subpasta é o console (`snes`, `n64`, `megadrive`, `nds`), para o mesmo jogo em dois
+consoles não dividir save. Até a v0.1.1 os arquivos ficavam soltos; ao abrir um jogo,
+o app copia os antigos para o lugar novo e deixa os originais onde estavam.
 
 Um segundo, e não cinco, porque no Quest o app morre ao ser pausado — e tirar o
 headset é como quase toda sessão acaba, então o timer é o que de fato protege o
@@ -746,7 +755,7 @@ console, e o sinal que de fato troca a ROM) é conferida por clique em `test_ui`
 Segure o **botão de menu** (controle esquerdo) por 0,5 s para abrir o painel;
 toque curto continua valendo como Start. Aponte com o controle direito e use o
 gatilho para clicar. As configurações ficam em `user://config.cfg` — mais um
-`user://perfis/<jogo>.cfg` para cada cartucho com perfil próprio — e sobrevivem
+`user://perfis/<console>/<jogo>.cfg` para cada cartucho com perfil próprio — e sobrevivem
 entre sessões.
 
 No desktop, `Tab` abre o painel e o mouse interage direto — dá para iterar a UI

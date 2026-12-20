@@ -198,6 +198,7 @@ var _audio_pb: AudioStreamGeneratorPlayback
 var _rodando := false
 
 var _sram_disco := PackedByteArray()   ## o que já está gravado, para comparar
+var _sram_inteira := 0   ## tamanho da bateria ao abrir a ROM; ver `_completar_sram`
 var _desde_sram := 0.0
 
 
@@ -471,6 +472,7 @@ func _apos_carregar_rom(rom_path: String) -> void:
 	# configurar. O N64 não consulta os eixos sem isto.
 	if sistema == "n64":
 		_host.set_controller_device(0, LibretroHost.DEVICE_ANALOG)
+	MigracaoSaves.trazer(_nome_rom(), id_rom())
 	_carregar_sram()
 	# O novo jogo pode ter outra taxa de amostragem; recria a cadeia de áudio.
 	_configurar_audio(_host.get_sample_rate())
@@ -505,13 +507,10 @@ func gravar_estado(slot: int) -> bool:
 		falhou.emit("Não consegui gravar o estado")
 		return false
 
-	DirAccess.make_dir_recursive_absolute(PASTA_ESTADOS)
-	var f := FileAccess.open(caminho_estado(slot), FileAccess.WRITE)
-	if f == null:
+	DirAccess.make_dir_recursive_absolute(caminho_estado(slot).get_base_dir())
+	if Gravacao.gravar(caminho_estado(slot), dados) != OK:
 		falhou.emit("Não consegui escrever em " + PASTA_ESTADOS)
 		return false
-	f.store_buffer(dados)
-	f.close()
 
 	# Miniatura: o frame que está na tela agora é exatamente o que o jogador
 	# vai reconhecer ao voltar. Falhar aqui não invalida o save.
@@ -551,7 +550,7 @@ func apagar_estado(slot: int) -> bool:
 	if not FileAccess.file_exists(caminho):
 		return false
 
-	DirAccess.make_dir_recursive_absolute(PASTA_LIXEIRA)
+	DirAccess.make_dir_recursive_absolute(_caminho_lixeira(slot, "state").get_base_dir())
 	# Uma lixeira por slot e por jogo, e não uma pilha: o que se quer desfazer é
 	# sempre a última batida, e guardar histórico só encheria o disco de estados
 	# de 16 MB que ninguém vai procurar.
@@ -579,6 +578,7 @@ func tem_na_lixeira(slot: int) -> bool:
 func desfazer_apagar(slot: int) -> bool:
 	if not tem_na_lixeira(slot) or FileAccess.file_exists(caminho_estado(slot)):
 		return false
+	DirAccess.make_dir_recursive_absolute(caminho_estado(slot).get_base_dir())
 	if DirAccess.rename_absolute(_caminho_lixeira(slot, "state"),
 			caminho_estado(slot)) != OK:
 		falhou.emit("Não consegui desfazer o slot %d" % slot)
@@ -604,9 +604,17 @@ func _limpar_lixeira(slot: int) -> void:
 ## colidirem com os de outro. É o id do cartucho em todo o resto do app: nomeia
 ## os slots de estado, o `.srm` e o perfil de controle, então os arquivos de um
 ## jogo ficam todos com o mesmo nome na pasta.
+##
+## Leva o console na frente (`snes/Aladdin (USA)`), e a barra vira subpasta: o
+## mesmo jogo saiu em mais de um console, com o mesmo nome de arquivo. A pasta da
+## ROM fica de fora, para mover a ROM de lugar não deixar o save para trás.
 func id_rom() -> String:
 	if rom_atual.is_empty():
 		return "sem_rom"
+	return NavegadorRoms.sistema_de(rom_atual).path_join(_nome_rom())
+
+
+func _nome_rom() -> String:
 	return rom_atual.get_file().get_basename().validate_filename()
 
 
@@ -633,46 +641,68 @@ func tamanho_sram() -> int:
 func gravar_sram() -> bool:
 	if _host == null or not _host.is_game_loaded():
 		return false
-	var dados := _host.get_memory(LibretroHost.MEMORY_SAVE_RAM)
+	var dados := _completar_sram(_host.get_memory(LibretroHost.MEMORY_SAVE_RAM))
 	if dados.is_empty() or dados == _sram_disco:
 		return false
 
-	DirAccess.make_dir_recursive_absolute(PASTA_SAVES)
-	# Escreve num temporário e renomeia por cima: se o app morrer no meio da
-	# escrita (o normal no Quest), o save anterior continua inteiro.
-	var tmp := caminho_sram() + ".tmp"
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		push_error("EmuCore: não consegui escrever em " + tmp)
-		return false
-	f.store_buffer(dados)
-	f.close()
-
-	var err := DirAccess.rename_absolute(tmp, caminho_sram())
+	DirAccess.make_dir_recursive_absolute(caminho_sram().get_base_dir())
+	var err := Gravacao.gravar(caminho_sram(), dados)
 	if err != OK:
-		push_error("EmuCore: falha ao renomear %s (erro %d)" % [tmp, err])
+		push_error("EmuCore: não consegui gravar %s (erro %d)" % [caminho_sram(), err])
 		return false
 
 	_sram_disco = dados
 	return true
 
 
+## Devolve a bateria no tamanho que o core pede ao abrir a ROM.
+##
+## O genesis_plus_gx responde duas coisas: 64 KB antes do primeiro frame e, depois
+## dele, só até o último byte diferente de 0xFF. Gravar o que ele diz rodando dá um
+## arquivo que ele mesmo recusa na sessão seguinte. O que falta é 0xFF por
+## definição, então completar não inventa nada.
+##
+## Só para o Mega Drive: nos outros cores o tamanho é fixo, e arquivo menor é save
+## de outro jogo.
+func _completar_sram(dados: PackedByteArray) -> PackedByteArray:
+	var tem := dados.size()
+	if sistema != "megadrive" or tem == 0 or tem >= _sram_inteira:
+		return dados
+	var inteira := PackedByteArray()
+	inteira.resize(_sram_inteira - tem)
+	inteira.fill(0xFF)
+	return dados + inteira
+
+
 func _carregar_sram() -> void:
 	_sram_disco = PackedByteArray()
 	_desde_sram = 0.0
-	if tamanho_sram() <= 0:
+	# Aqui nenhum frame rodou ainda, e é o único momento em que o genesis_plus_gx
+	# diz o tamanho inteiro.
+	_sram_inteira = tamanho_sram()
+	if _sram_inteira <= 0:
 		return  # cartucho sem bateria
 
-	var f := FileAccess.open(caminho_sram(), FileAccess.READ)
-	if f == null:
+	var caminho := caminho_sram()
+	if not FileAccess.file_exists(caminho):
 		return  # primeira vez neste jogo
-	var dados := f.get_buffer(f.get_length())
-	f.close()
-
-	# Se o tamanho não bater, set_memory recusa e avisa; deixando _sram_disco
-	# vazio, a próxima gravação substitui o arquivo inservível pelo bom.
-	if _host.set_memory(LibretroHost.MEMORY_SAVE_RAM, dados):
+	var em_disco := FileAccess.get_file_as_bytes(caminho)
+	var dados := _completar_sram(em_disco)
+	var serviu := _host.set_memory(LibretroHost.MEMORY_SAVE_RAM, dados)
+	if serviu and dados.size() == em_disco.size():
 		_sram_disco = dados
+		return
+
+	# O arquivo não era exatamente o que o core pede, e a próxima gravação vai
+	# substituí-lo. Pode ser o save de outro jogo de mesmo nome, então fica uma
+	# cópia ao lado. Com _sram_disco vazio, a gravação sai no próximo intervalo.
+	var copia := Gravacao.nome_de_copia(caminho)
+	var err := DirAccess.copy_absolute(caminho, copia)
+	if err != OK:
+		push_error("EmuCore: não consegui copiar %s (erro %d)" % [caminho, err])
+	else:
+		print("EmuCore: .srm de tamanho diferente %s; original em %s" % [
+			"completado" if serviu else "recusado", copia.get_file()])
 
 
 func _process(delta: float) -> void:

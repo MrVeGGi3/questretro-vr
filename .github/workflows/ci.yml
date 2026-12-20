@@ -197,6 +197,11 @@ jobs:
       - name: Biblioteca (headless)
         run: godot --headless --xr-mode off --path app res://cenas/test_biblioteca.tscn
 
+      # Gravação que não destrói o arquivo anterior. A parte do Mega Drive precisa
+      # do core, que não é versionado, e aqui sai como "PULADO".
+      - name: Saves (headless)
+        run: godot --headless --xr-mode off --path app res://cenas/test_saves.tscn
+
       # `--xr-mode off` é obrigatório aqui e acima: o projeto liga OpenXR, e sem
       # runtime ativo o Godot trava no arranque sob Xvfb, sem imprimir nada.
       # Parece travamento do teste; é do motor.

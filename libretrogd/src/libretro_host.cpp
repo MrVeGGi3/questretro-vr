@@ -299,6 +299,17 @@ bool LibretroHost::set_memory(int p_id, const PackedByteArray &p_data) {
 bool LibretroHost::load_core(const String &p_path) {
 	unload();
 
+	// Um core por processo, e não só por host. O dlopen do mesmo arquivo devolve a
+	// mesma biblioteca, com as mesmas globais: um segundo host reinicializaria o
+	// core do primeiro, e o retro_deinit de cada um liberaria a mesma memória duas
+	// vezes. O aborto só aparece ao encerrar, longe da causa. E com cores
+	// diferentes os callbacks do primeiro cairiam no segundo.
+	if (g_active_host) {
+		UtilityFunctions::push_error(String::utf8(
+				"libretrogd: já há um core ativo em outro LibretroHost — descarregue-o antes"));
+		return false;
+	}
+
 	String abs = globalize(p_path);
 	lib_handle = dlopen(abs.utf8().get_data(), RTLD_LAZY | RTLD_LOCAL);
 	if (!lib_handle) {

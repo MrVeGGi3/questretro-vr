@@ -197,11 +197,9 @@ static func extrair(zip_path: String, nome_so: String, destino: String) -> Strin
 	# Escreve em parcial e só então renomeia: é isto que garante que nunca exista
 	# um `.so` de nome final pela metade, nem se o app morrer no meio da escrita.
 	var parcial := destino + SUFIXO_PARCIAL
-	var f := FileAccess.open(parcial, FileAccess.WRITE)
-	if f == null:
+	if Gravacao.escrever(parcial, dados) != OK:
+		_apagar(parcial)
 		return TranslationServer.translate("BAIXADOR_SEM_ESCRITA") % parcial.get_base_dir()
-	f.store_buffer(dados)
-	f.close()
 
 	if FileAccess.file_exists(destino):
 		DirAccess.remove_absolute(destino)

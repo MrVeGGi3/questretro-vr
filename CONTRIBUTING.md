@@ -31,6 +31,7 @@ O que se prova sem headset é o que a CI roda, e você pode rodar igual:
 ```bash
 godot --headless --xr-mode off --path app --import        # obrigatório num clone limpo
 godot --headless --xr-mode off --path app res://cenas/test_biblioteca.tscn
+godot --headless --xr-mode off --path app res://cenas/test_saves.tscn
 xvfb-run -a godot --xr-mode off --path app res://cenas/test_ui.tscn
 xvfb-run -a godot --language en --xr-mode off --path app res://cenas/test_ui.tscn
 ```
@@ -106,6 +107,7 @@ Same commands the CI runs:
 ```bash
 godot --headless --xr-mode off --path app --import        # required on a clean clone
 godot --headless --xr-mode off --path app res://cenas/test_biblioteca.tscn
+godot --headless --xr-mode off --path app res://cenas/test_saves.tscn
 xvfb-run -a godot --xr-mode off --path app res://cenas/test_ui.tscn
 xvfb-run -a godot --language en --xr-mode off --path app res://cenas/test_ui.tscn
 ```
