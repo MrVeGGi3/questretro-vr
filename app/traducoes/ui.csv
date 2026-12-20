@@ -162,6 +162,7 @@ EMU_SEM_CORE_CARREGADO,Sem core carregado,No core loaded
 EMU_SEM_CORE_PARA,Sem core para %s,No core for %s
 EMU_FALTA_CORE,Falta o core %s,Missing core %s
 EMU_FALTA_CORE_EM,Falta %s em %s,Missing %s in %s
+EMU_ZIP_SEM_ROM,Não consegui extrair uma ROM de SNES de %s,Couldn't extract a SNES ROM from %s
 EMU_FALHA_CARREGAR_ROM,Falha ao carregar a ROM: %s,Failed to load the ROM: %s
 EMU_FALHA_CARREGAR_CORE,Falha ao carregar o core: %s,Failed to load the core: %s
 XR_SEM_ROM_AJUDA,Sem ROM. Segure o botão de menu do controle esquerdo para escolher uma.,No ROM. Hold the left controller's menu button to pick one.

@@ -33,6 +33,7 @@ func _ready() -> void:
 	_dump_ruim_e_sinalizado()
 	_varredura_acha_o_que_deve()
 	_extensao_ambigua_nao_basta()
+	_zip_chega_extraido()
 	_varredura_respeita_a_profundidade()
 	_regionais_nao_desabam_num_so()
 	_raizes_que_se_contem_nao_duplicam()
@@ -318,6 +319,30 @@ func _escrever_texto(caminho: String, texto: String) -> void:
 		_falhas += 1
 		return
 	f.store_string(texto)
+
+
+## O core recebe a ROM, e não os bytes do zip: ele os aceitaria sem erro e o jogo
+## abriria corrompido.
+func _zip_chega_extraido() -> void:
+	var solto := RAIZ.path_join("SNES/Solta (USA).sfc")
+	_verdade(RomCompactada.caminho_real(solto) == solto, "ROM solta passa direto")
+
+	var bom := RAIZ.path_join("extrair/Jogo (USA).zip")
+	_zipar(bom, "pasta/../../fora.SFC")
+	var real := RomCompactada.caminho_real(bom)
+	_verdade(real == RomCompactada.PASTA.path_join("rom.sfc"),
+			"a ROM sai na pasta própria, seja qual for o nome interno (%s)" % real)
+	var bytes := FileAccess.get_file_as_bytes(real)
+	_verdade(bytes.size() == 2048 and bytes.count(0) == 2048, "com o conteúdo inteiro")
+
+	var ruim := RAIZ.path_join("extrair/fotos.zip")
+	_zipar(ruim, "foto.jpg")
+	_verdade(RomCompactada.caminho_real(ruim).is_empty(), "zip sem ROM é recusado")
+	var mac := RAIZ.path_join("extrair/mac.zip")
+	_zipar(mac, "__MACOSX/._Jogo.sfc")
+	_verdade(RomCompactada.caminho_real(mac).is_empty(), "metadado do macOS não é ROM")
+	_apagar_recursivo(RomCompactada.PASTA)
+	_apagar_recursivo(RAIZ.path_join("extrair"))
 
 
 ## Um zip de verdade, com um arquivo só dentro — o que decide se ele é jogo.

@@ -453,21 +453,11 @@ static func _tem_marca_sega(caminho: String) -> bool:
 	return f.get_buffer(4).get_string_from_ascii() == "SEGA"
 
 
-## Um `.zip` vale se traz ROM de **SNES** dentro. Só de SNES porque é só nela que
-## o zip serve: o mupen exige caminho de arquivo real e não abre ROM de N64
-## compactada, então aceitar um zip de `.z64` daria linha na lista e erro ao
-## carregar — pior que não listar.
+## Um `.zip` vale se traz ROM de SNES dentro, pela mesma regra que a extrai.
 static func _zip_traz_rom(caminho: String) -> bool:
 	var z := ZIPReader.new()
 	if z.open(caminho) != OK:
 		return false
-	var achou := false
-	for interno: String in z.get_files():
-		var dentro := interno.get_extension().to_lower()
-		# `zip` também mapeia para "snes", então sem excluí-lo um zip de zips se
-		# aprovaria sozinho.
-		if dentro != "zip" and NavegadorRoms.SISTEMAS.get(dentro, "") == "snes":
-			achou = true
-			break
+	var achou := not RomCompactada.rom_dentro(z).is_empty()
 	z.close()
 	return achou

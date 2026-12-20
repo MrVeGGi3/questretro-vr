@@ -308,10 +308,15 @@ func iniciar(core_path: String, rom_path: String) -> bool:
 			falhou.emit(msg_sem_core(rom_path))
 			return false
 
+	var rom_real := RomCompactada.caminho_real(rom_path)
+	if rom_real.is_empty():
+		falhou.emit(tr("EMU_ZIP_SEM_ROM") % rom_path.get_file())
+		return false
+
 	_host = LibretroHost.new()
 	if not _carregar_core(core_path, NavegadorRoms.sistema_de(rom_path)):
 		return false
-	if not _host.load_rom(rom_path):
+	if not _host.load_rom(rom_real):
 		falhou.emit(tr("EMU_FALHA_CARREGAR_ROM") % rom_path)
 		return false
 
@@ -352,6 +357,12 @@ func trocar_rom(rom_path: String) -> bool:
 		falhou.emit(tr("EMU_SEM_CORE_PARA") % rom_path.get_file())
 		return false
 
+	# Antes de mexer no jogo atual: zip ruim não pode derrubar o que está rodando.
+	var rom_real := RomCompactada.caminho_real(rom_path)
+	if rom_real.is_empty():
+		falhou.emit(tr("EMU_ZIP_SEM_ROM") % rom_path.get_file())
+		return false
+
 	# Antes de qualquer descarga: depois dela o buffer da SRAM já morreu e
 	# rom_atual apontaria para o arquivo errado.
 	gravar_sram()
@@ -370,7 +381,7 @@ func trocar_rom(rom_path: String) -> bool:
 		if not _carregar_core(core_novo, sistema_novo):
 			return false
 
-	if not _host.load_rom(rom_path):
+	if not _host.load_rom(rom_real):
 		# load_rom já descarregou o jogo anterior, então não há para onde voltar.
 		rom_atual = ""
 		sistema = ""
