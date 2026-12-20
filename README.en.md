@@ -20,7 +20,8 @@ live.
 ## Install and play
 
 1. **Install the APK** from [Releases](https://github.com/MrVeGGi3/questretro-vr/releases),
-   via SideQuest or `adb install questretro-vr-release.apk`.
+   via SideQuest or `adb install -r questretro-vr-release.apk`. The `-r` updates over an existing
+   install. **Never uninstall to update**: that deletes your saves.
 2. **Grant file access.** Open the menu (hold the left controller's menu button for
    0.5 s), go to **ROMs** and tap **"Allow access"**; in the Android settings that
    open, find QuestRetro and flip the switch.
