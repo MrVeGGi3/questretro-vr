@@ -164,7 +164,10 @@ EMU_FALTA_CORE,Falta o core %s,Missing core %s
 EMU_FALTA_CORE_EM,Falta %s em %s,Missing %s in %s
 EMU_FALHA_CARREGAR_ROM,Falha ao carregar a ROM: %s,Failed to load the ROM: %s
 EMU_FALHA_CARREGAR_CORE,Falha ao carregar o core: %s,Failed to load the core: %s
-XR_SEM_ROM_AJUDA,Sem ROM. Segure o botão de menu para escolher uma.,No ROM. Hold the menu button to pick one.
+XR_SEM_ROM_AJUDA,Sem ROM. Segure o botão de menu do controle esquerdo para escolher uma.,No ROM. Hold the left controller's menu button to pick one.
+XR_SEGURE_ABRIR,Segure para abrir o menu,Hold to open the menu
+XR_SEGURE_FECHAR,Segure para fechar o menu,Hold to close the menu
+XR_SEGURE_DICA,"Continue segurando o botão, sem soltar, para abrir o menu","Keep holding the button, without letting go, to open the menu"
 XR_TELA_CENTRADA,Tela centralizada,Screen recentered
 XR_GUIDAO_CENTRADO,Guidão centralizado,Flight yoke recentered
 XR_PASSTHROUGH_VAZIO,Passthrough indisponível neste aparelho — usando Vazio.,Passthrough unavailable on this device — using Empty.

@@ -572,7 +572,7 @@ estar lá, o que é motivo suficiente.
 ## O rótulo abaixo da tela
 
 É o único lugar por onde o app fala dentro do headset. Passam por ali o erro de
-quando uma ROM não abre, o `Sem ROM. Segure o botão de menu para escolher uma.`
+quando uma ROM não abre, o `Sem ROM. Segure o botão de menu do controle esquerdo para escolher uma.`
 do primeiro arranque, o aviso de que o aparelho não tem passthrough, as
 confirmações de centralizar a tela e o guidão, e a linha do diagnóstico. Não há
 log para consultar depois: o que não estiver ali não foi dito.
@@ -753,7 +753,7 @@ console, e o sinal que de fato troca a ROM) é conferida por clique em `test_ui`
 ## Menu dentro do headset
 
 Segure o **botão de menu** (controle esquerdo) por 0,5 s para abrir o painel;
-toque curto continua valendo como Start. Aponte com o controle direito e use o
+uma barra enche enquanto você segura. Toque curto continua valendo como Start. Aponte com o controle direito e use o
 gatilho para clicar. As configurações ficam em `user://config.cfg` — mais um
 `user://perfis/<console>/<jogo>.cfg` para cada cartucho com perfil próprio — e sobrevivem
 entre sessões.

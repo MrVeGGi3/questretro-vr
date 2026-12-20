@@ -30,7 +30,7 @@ const TAM_FOTO := Vector2i(960, 720)
 ## derrubar o teste: as asserções simplesmente não acontecem, e o final imprimia
 ## "TUDO OK" com o salão sem compilar. Zero falha só vale alguma coisa junto com
 ## a conta de quantas passaram.
-const CONFERENCIAS := 54
+const CONFERENCIAS := 63
 
 ## Os métodos de `XRInterface` que o `xr_main` usa para ligar o passthrough.
 ## Nomes, e não chamadas: sem runtime de XR não há o que chamar aqui.
@@ -54,6 +54,7 @@ func _ready() -> void:
 	await _testar_centrar_tela()
 	await _testar_rotulo_legivel()
 	await _testar_rotulo_expira()
+	await _testar_aviso_menu()
 	await _fotografar()
 
 	if _feitas != CONFERENCIAS:
@@ -249,6 +250,51 @@ func _testar_rotulo_expira() -> void:
 		if cena.tr(chave) == chave:
 			cruas += 1
 	_conferir(cruas == 0, "as três mensagens do rótulo têm tradução (%d cruas)" % cruas)
+
+	cena.queue_free()
+	await get_tree().process_frame
+
+
+## O botão de menu tem de dizer que é de segurar, sem atrapalhar o Start.
+func _testar_aviso_menu() -> void:
+	var cena: Node3D = load("res://cenas/vr_main.tscn").instantiate()
+	add_child(cena)
+	await get_tree().process_frame
+	var aviso: AvisoMenu = cena._aviso_menu
+	cena._emu.rom_atual = "jogo.sfc"
+
+	cena._passo_menu(true, 0.0)
+	cena._passo_menu(true, 0.1)
+	_conferir(not aviso.visible, "toque curto não pisca a barra")
+	cena._passo_menu(false, 0.0)
+	_conferir(cena._start_restante == cena.START_PULSO and not aviso.visible,
+			"e com jogo continua valendo como Start, sem dica")
+
+	cena._passo_menu(true, 0.0)
+	cena._passo_menu(true, 0.25)
+	_conferir(aviso.visible and is_equal_approx(aviso._barra.scale.x, 0.5),
+			"segurando, a barra acompanha o tempo")
+	_conferir(not cena._painel.esta_aberto(), "e o painel ainda não abriu")
+	cena._passo_menu(true, 0.3)
+	_conferir(cena._painel.esta_aberto() and not aviso.visible,
+			"completou: o painel abre e a barra some")
+	cena._passo_menu(false, 0.0)
+	cena._painel.fechar()
+
+	cena._emu.rom_atual = ""
+	cena._passo_menu(true, 0.0)
+	cena._passo_menu(false, 0.0)
+	_conferir(aviso.visible and not aviso._barra.visible, "toque curto sem jogo explica o gesto")
+	aviso._process(AvisoMenu.DICA_SEGUNDOS - 0.5)
+	_conferir(aviso.visible, "a dica fica até o prazo")
+	aviso._process(0.6)
+	_conferir(not aviso.visible, "e some depois dele")
+
+	var cruas := 0
+	for chave in ["XR_SEGURE_ABRIR", "XR_SEGURE_FECHAR", "XR_SEGURE_DICA"]:
+		if cena.tr(chave) == chave:
+			cruas += 1
+	_conferir(cruas == 0, "os textos do aviso têm tradução (%d cruas)" % cruas)
 
 	cena.queue_free()
 	await get_tree().process_frame

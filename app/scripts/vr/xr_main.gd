@@ -131,6 +131,7 @@ var _xr_ativo := false
 var _aspecto_nativo := 4.0 / 3.0
 var _dpad_ativo := false        # estado da histerese do dead zone
 
+var _aviso_menu: AvisoMenu
 var _menu_antes := false
 var _menu_desde := 0.0
 var _menu_consumido := false
@@ -381,6 +382,9 @@ func _montar_cena() -> void:
 
 	_camera = XRCamera3D.new()
 	_origin.add_child(_camera)
+
+	_aviso_menu = AvisoMenu.new()
+	_camera.add_child(_aviso_menu)
 
 	_ctrl_esq = XRController3D.new()
 	_ctrl_esq.tracker = &"left_hand"
@@ -1161,8 +1165,11 @@ func _start_com_pulso(segurado: bool) -> bool:
 
 ## Toque curto no botão de menu = Start; segurar = abre/fecha o painel.
 func _ler_toggle_menu(delta: float) -> void:
-	var agora := _ctrl_esq.is_button_pressed(&"menu_button")
+	_passo_menu(_ctrl_esq.is_button_pressed(&"menu_button"), delta)
 
+
+## Separado da leitura do controle para o teste poder apertar o botão.
+func _passo_menu(agora: bool, delta: float) -> void:
 	if agora:
 		if not _menu_antes:
 			_menu_desde = 0.0
@@ -1172,9 +1179,17 @@ func _ler_toggle_menu(delta: float) -> void:
 			if not _menu_consumido and _menu_desde >= MENU_SEGURAR:
 				_painel.alternar()
 				_menu_consumido = true
+				_aviso_menu.esconder()
+			elif not _menu_consumido and _menu_desde >= AvisoMenu.ATRASO:
+				_aviso_menu.segurando(_menu_desde / MENU_SEGURAR, _painel.esta_aberto())
 	elif _menu_antes and not _menu_consumido:
-		# Soltou antes do tempo: vale como Start.
+		# Soltou antes do tempo: vale como Start. Sem jogo não há quem o receba, e
+		# o silêncio parecia botão quebrado.
 		_start_restante = START_PULSO
+		if _emu.rom_atual.is_empty() and not _painel.esta_aberto():
+			_aviso_menu.dica()
+		else:
+			_aviso_menu.esconder()
 
 	_menu_antes = agora
 
