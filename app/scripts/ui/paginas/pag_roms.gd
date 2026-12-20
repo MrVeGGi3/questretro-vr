@@ -49,6 +49,9 @@ var _limite := PAGINA
 var _barra_filtro: Control
 var _varredura: BibliotecaRoms = null
 var _varreu_nesta_sessao := false
+## A última varredura (ou tentativa) foi sem a permissão de armazenamento: o que ela
+## achou não vale como "não há jogos".
+var _faltava_permissao := false
 
 
 func _init(cfg: ConfigEmu) -> void:
@@ -160,8 +163,12 @@ func _atualizar_biblioteca() -> void:
 	_itens = BibliotecaRoms.revalidar(_itens)
 
 	# Primeira execução (ou aparelho sem índice): varre sozinho, uma vez por
-	# sessão. Sem isto a biblioteca abriria vazia e pareceria quebrada.
-	if _itens.is_empty() and not _varreu_nesta_sessao and _varredura == null:
+	# sessão. Sem isto a biblioteca abriria vazia e pareceria quebrada. E de novo
+	# quando a permissão chega, mesmo com a lista não vazia: antes dela só se via a
+	# pasta do próprio app.
+	var chegou_permissao := _faltava_permissao and NavegadorRoms.tem_permissao()
+	if chegou_permissao or (_itens.is_empty() and not _varreu_nesta_sessao
+			and _varredura == null):
 		_comecar_varredura()
 		return
 
@@ -171,11 +178,20 @@ func _atualizar_biblioteca() -> void:
 
 func _comecar_varredura() -> void:
 	_varreu_nesta_sessao = true
+	_faltava_permissao = not NavegadorRoms.tem_permissao()
 	_varredura = BibliotecaRoms.new()
 	_varredura.iniciar(NavegadorRoms.raizes())
 	_bt_varrer.text = "ROMS_PARAR"
 	_contagem.text = "ROMS_VARRENDO"
 	set_process(true)
+
+
+## A volta dos Ajustes do Android, com o menu ainda aberto: `atualizar()` só roda ao
+## abrir o menu, e a pessoa ficaria olhando para uma lista vazia.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and _faltava_permissao \
+			and NavegadorRoms.tem_permissao():
+		atualizar()
 
 
 func _process(_delta: float) -> void:
@@ -233,6 +249,8 @@ func _repovoar_biblioteca() -> void:
 	var sem_permissao := not NavegadorRoms.tem_permissao()
 	_aviso.visible = sem_permissao
 	_bt_permitir.visible = sem_permissao
+	# Com índice salvo a varredura nem chega a rodar, e a falta também conta.
+	_faltava_permissao = _faltava_permissao or sem_permissao
 
 	var visiveis := _visiveis()
 	var restam := _limite

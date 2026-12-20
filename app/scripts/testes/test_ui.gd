@@ -27,7 +27,7 @@ const PAGINAS := MenuRaiz.ABAS
 ## É **piso**, e não igualdade como no `test_sala`, porque aqui o número sobe de
 ## forma legítima: com `-- --rom` os dois blocos que hoje saem PULADO passam a
 ## conferir de verdade. Igualdade reprovaria justamente a execução mais completa.
-const CONFERENCIAS_MIN := 179
+const CONFERENCIAS_MIN := 182
 
 ## Onde moram as strings da interface. O teste lê o **CSV**, e não os
 ## `.translation` gerados: é o arquivo que uma pessoa edita, e é nele que uma
@@ -71,6 +71,7 @@ func _ready() -> void:
 	await _testar_remap(cfg, emu)
 	await _testar_eixo_fixo(cfg, emu)
 	await _testar_biblioteca(cfg, emu)
+	_testar_permissao_chega_depois(cfg)
 	_testar_sistemas_completos()
 	_testar_primeira_carga_pelo_menu()
 	_testar_diretorio_de_sistema()
@@ -608,6 +609,29 @@ func _testar_botao_perfil(cfg: ConfigEmu, emu: EmuCore) -> void:
 		if f != null:
 			f.store_buffer(backup)
 			f.close()
+
+
+## Quem concede a permissão com o app aberto vê os jogos sem tocar em "Reescanear".
+## No desktop a permissão existe sempre, então a falta dela é posta à mão.
+func _testar_permissao_chega_depois(cfg: ConfigEmu) -> void:
+	var modo := int(cfg.obter("roms/modo_lista"))
+	cfg.definir("roms/modo_lista", ConfigEmu.LISTA_BIBLIOTECA)
+	var pag := PagRoms.new(cfg)
+	add_child(pag)
+	pag._parar_varredura()
+	pag._varreu_nesta_sessao = true
+	pag._itens = []
+
+	pag.atualizar()
+	_conferir(pag._varredura == null, "sem novidade, a biblioteca não varre de novo")
+	pag._faltava_permissao = true
+	pag.notification(NOTIFICATION_APPLICATION_RESUMED)
+	_conferir(pag._varredura != null, "a permissão chegou: varre ao voltar dos Ajustes")
+	_conferir(not pag._faltava_permissao, "e só uma vez")
+
+	pag._parar_varredura()
+	pag.free()
+	cfg.definir("roms/modo_lista", modo)
 
 
 ## A conta do mapa, sem XR nenhum — é para isso que ela mora no MapaInput e não
