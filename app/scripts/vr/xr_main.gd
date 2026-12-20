@@ -75,6 +75,10 @@ const MSG_SEGUNDOS := 2.5
 ## e o botão de sistema do controle direito é reservado pelo Quest.
 const MENU_SEGURAR := 0.5
 
+## Quanto a cabeça precisa estar rastreada, sem interrupção, antes de a tela ser
+## centralizada na abertura. As primeiras poses depois do foco ainda podem saltar.
+const CENTRO_INICIAL_ESPERA := 0.3
+
 ## Índices de `app/mao_aponta`, na ordem que o seletor mostra.
 const MAO_DIREITA := 0
 const MAO_ESQUERDA := 1
@@ -131,6 +135,9 @@ var _xr_ativo := false
 var _aspecto_nativo := 4.0 / 3.0
 var _dpad_ativo := false        # estado da histerese do dead zone
 
+var _sessao_com_foco := false
+var _centro_inicial_falta := true
+var _centro_inicial_t := 0.0
 var _aviso_menu: AvisoMenu
 var _menu_antes := false
 var _menu_desde := 0.0
@@ -220,6 +227,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
+	if _centro_inicial_falta and _xr_ativo:
+		_passo_centro_inicial(_sessao_com_foco and _cabeca_rastreada(), delta)
 	_ler_input_vr(delta)
 	_avancar_emulacao(delta)
 	_atualizar_tela()
@@ -475,6 +484,7 @@ func _iniciar_xr() -> void:
 	if xr != null and xr.is_initialized():
 		get_viewport().use_xr = true
 		_xr_ativo = true
+		xr.connect(&"session_focussed", func() -> void: _sessao_com_foco = true)
 		print("XR: OpenXR inicializado — modo VR")
 	else:
 		# Fallback plano: uma câmera comum para rodar no desktop sem headset.
@@ -748,7 +758,9 @@ func _posicionar_tela() -> void:
 ## Não persiste em `user://config.cfg` de propósito: a origem do espaço de jogo
 ## muda entre sessões (e a cada recentragem do próprio Quest), então uma âncora
 ## guardada apontaria para um lugar que não existe mais.
-func _centrar_tela(msg := "") -> void:
+##
+## Devolve false quando não deu para saber para onde a pessoa olha.
+func _centrar_tela(msg := "") -> bool:
 	if _xr_ativo and _camera != null:
 		var cam := _camera.global_transform
 		var frente := -cam.basis.z
@@ -756,7 +768,7 @@ func _centrar_tela(msg := "") -> void:
 		if frente.length_squared() < 0.0001:
 			# Cabeça apontada reto para cima ou para baixo: a guinada some. Manter
 			# a anterior é melhor que escolher uma direção arbitrária.
-			return
+			return false
 		_ancora_guinada = atan2(-frente.x, -frente.z)
 		_ancora_pos = Vector3(cam.origin.x, 0.0, cam.origin.z)
 
@@ -766,6 +778,35 @@ func _centrar_tela(msg := "") -> void:
 	_posicionar_tela()
 	if not msg.is_empty():
 		_mostrar(msg, MSG_SEGUNDOS)
+	return true
+
+
+## Centraliza uma vez por abertura. Sem isto a tela nascia à frente da origem do
+## espaço de jogo, que é fixa na sala: quem abrisse o app virado para outro lado
+## não a via.
+##
+## Não dá para fazer no `_ready`: ali a sessão ainda não começou e a câmera está em
+## zero. E só com **foco**, porque antes dele o headset pode estar fora da cabeça.
+##
+## Sem mensagem, para não apagar a ajuda de "sem ROM".
+func _passo_centro_inicial(rastreada: bool, delta: float) -> void:
+	if not rastreada:
+		_centro_inicial_t = 0.0
+		return
+	_centro_inicial_t += delta
+	if _centro_inicial_t >= CENTRO_INICIAL_ESPERA and _centrar_tela():
+		_centro_inicial_falta = false
+		print("Tela: centralizada na abertura (%.0f°, %.2f m da origem)" % [
+				rad_to_deg(_ancora_guinada), _ancora_pos.length()])
+
+
+func _cabeca_rastreada() -> bool:
+	var cabeca := XRServer.get_tracker(&"head") as XRPositionalTracker
+	if cabeca == null:
+		return false
+	var pose := cabeca.get_pose(&"default")
+	return pose != null and pose.has_tracking_data \
+			and pose.tracking_confidence != XRPose.XR_TRACKING_CONFIDENCE_NONE
 
 
 ## Logo abaixo da borda de baixo da tela, e do mesmo tamanho **aparente** em

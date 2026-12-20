@@ -30,7 +30,7 @@ const TAM_FOTO := Vector2i(960, 720)
 ## derrubar o teste: as asserções simplesmente não acontecem, e o final imprimia
 ## "TUDO OK" com o salão sem compilar. Zero falha só vale alguma coisa junto com
 ## a conta de quantas passaram.
-const CONFERENCIAS := 63
+const CONFERENCIAS := 70
 
 ## Os métodos de `XRInterface` que o `xr_main` usa para ligar o passthrough.
 ## Nomes, e não chamadas: sem runtime de XR não há o que chamar aqui.
@@ -52,6 +52,7 @@ func _ready() -> void:
 	_testar_cabe_a_tela()
 	_testar_persistencia()
 	await _testar_centrar_tela()
+	await _testar_centro_inicial()
 	await _testar_rotulo_legivel()
 	await _testar_rotulo_expira()
 	await _testar_aviso_menu()
@@ -250,6 +251,48 @@ func _testar_rotulo_expira() -> void:
 		if cena.tr(chave) == chave:
 			cruas += 1
 	_conferir(cruas == 0, "as três mensagens do rótulo têm tradução (%d cruas)" % cruas)
+
+	cena.queue_free()
+	await get_tree().process_frame
+
+
+## A tela nasce na frente de quem abriu o app, e não da origem da sala.
+func _testar_centro_inicial() -> void:
+	_conferir(ClassDB.class_has_signal("OpenXRInterface", "session_focussed"),
+			"OpenXRInterface.session_focussed existe nesta versão do Godot")
+
+	var cena: Node3D = load("res://cenas/vr_main.tscn").instantiate()
+	add_child(cena)
+	await get_tree().process_frame
+	cena.set_process(false)
+	cena._xr_ativo = true
+	cena._mostrar("Sem ROM")
+	# De costas para a origem e longe dela: o caso em que a tela não aparecia.
+	cena._camera.global_transform = Transform3D(
+			Basis.looking_at(Vector3(0, 0, 1), Vector3.UP), Vector3(1.0, 1.6, 4.0))
+
+	cena._passo_centro_inicial(true, 0.2)
+	cena._passo_centro_inicial(false, 0.2)
+	cena._passo_centro_inicial(true, 0.2)
+	_conferir(cena._centro_inicial_falta, "perder o rastreamento recomeça a espera")
+	cena._passo_centro_inicial(true, 0.2)
+	_conferir(not cena._centro_inicial_falta, "cabeça estável: centraliza")
+
+	var ate: Vector3 = cena._tela.global_position - cena._camera.global_position
+	ate.y = 0.0
+	_conferir(ate.normalized().dot(Vector3(0, 0, 1)) > 0.99, "e a tela fica à frente de quem abriu")
+	_conferir(cena._label.visible and cena._label.text == "Sem ROM",
+			"sem apagar a ajuda que já estava na tela")
+
+	# Olhando reto para baixo não há guinada: espera, em vez de desistir.
+	cena._centro_inicial_falta = true
+	cena._centro_inicial_t = 0.0
+	cena._camera.global_basis = Basis(Vector3.RIGHT, -PI / 2.0)
+	cena._passo_centro_inicial(true, 1.0)
+	_conferir(cena._centro_inicial_falta, "olhando reto para baixo, tenta de novo depois")
+	cena._camera.global_basis = Basis.IDENTITY
+	cena._passo_centro_inicial(true, 0.1)
+	_conferir(not cena._centro_inicial_falta, "e centraliza quando a cabeça levanta")
 
 	cena.queue_free()
 	await get_tree().process_frame

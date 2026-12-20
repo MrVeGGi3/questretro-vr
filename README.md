@@ -342,6 +342,9 @@ Quem virasse a cadeira, se deitasse no sofá ou simplesmente se levantasse ficav
 com ela de lado — e os sliders de distância e altura não giram nada. Em VR isso
 não é conforto, é a diferença entre jogar e não jogar.
 
+Ao abrir o app isso acontece sozinho, uma vez, assim que o headset está na cabeça
+e rastreado. Depois, é o clique do analógico direito.
+
 A **sala vem junto**, e não é detalhe: mover só a tela a jogaria para dentro de
 uma parede do fliperama, que é dimensionado a partir do alcance dela. Movendo as
 duas, a relação entre tela e salão continua valendo — inclusive a asserção de que
