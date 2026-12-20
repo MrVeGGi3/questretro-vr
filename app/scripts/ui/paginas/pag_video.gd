@@ -29,7 +29,7 @@ func _init(cfg: ConfigEmu, emu: EmuCore) -> void:
 
 	rodape_de_ajuste(cfg, "video")
 	_atualizar_cabecalho()
-	emu.iniciado.connect(func(_w: int, _h: int, _fps: float) -> void: _atualizar_cabecalho())
+	emu.quadro_mudou.connect(func(_w: int, _h: int) -> void: _atualizar_cabecalho())
 
 
 func _atualizar_cabecalho() -> void:

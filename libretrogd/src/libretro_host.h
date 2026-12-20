@@ -108,6 +108,9 @@ public:
 	// de dentro do headset não há como saber qual deles um core escolheu.
 	String get_pixel_format() const;
 	double get_fps() const { return av_fps; }
+	// Proporção em que o core pede para ser mostrado; 0 sem jogo. Não é a do
+	// framebuffer: o N64 entrega 640x240 e espera 4:3.
+	double get_aspect_ratio() const { return game_loaded ? av_aspect : 0.0; }
 	double get_sample_rate() const { return av_sample_rate; }
 
 	// Áudio: consome e zera o buffer acumulado desde a última chamada.
@@ -265,6 +268,8 @@ private:
 	int frame_width = 0;
 	int frame_height = 0;
 	double av_fps = 60.0;
+	double av_aspect = 0.0;
+	void ler_aspecto(const retro_game_geometry &p_geom);
 	double av_sample_rate = 32040.0;
 
 	std::vector<float> audio_accum; // pares L,R intercalados

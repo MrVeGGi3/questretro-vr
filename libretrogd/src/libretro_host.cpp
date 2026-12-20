@@ -111,6 +111,7 @@ void LibretroHost::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_frame_height"), &LibretroHost::get_frame_height);
 	ClassDB::bind_method(D_METHOD("get_pixel_format"), &LibretroHost::get_pixel_format);
 	ClassDB::bind_method(D_METHOD("get_fps"), &LibretroHost::get_fps);
+	ClassDB::bind_method(D_METHOD("get_aspect_ratio"), &LibretroHost::get_aspect_ratio);
 	ClassDB::bind_method(D_METHOD("get_sample_rate"), &LibretroHost::get_sample_rate);
 	ClassDB::bind_method(D_METHOD("get_audio"), &LibretroHost::get_audio);
 	ClassDB::bind_method(D_METHOD("set_button", "port", "id", "pressed"), &LibretroHost::set_button);
@@ -400,6 +401,7 @@ bool LibretroHost::load_rom(const String &p_path) {
 		p_retro_get_system_av_info(&av);
 		av_fps = av.timing.fps > 0 ? av.timing.fps : 60.0;
 		av_sample_rate = av.timing.sample_rate > 0 ? av.timing.sample_rate : 32040.0;
+		ler_aspecto(av.geometry);
 	}
 
 	// Com hw render, o core ainda não desenhou nada: falta o FBO e o aviso de
@@ -432,6 +434,15 @@ bool LibretroHost::load_rom(const String &p_path) {
 			String::num_int64((int64_t)av.geometry.base_height) + " @ " +
 			String::num(av_fps, 2) + "fps");
 	return true;
+}
+
+// `aspect_ratio` <= 0 é como a API diz "use a da resolução base".
+void LibretroHost::ler_aspecto(const retro_game_geometry &p_geom) {
+	if (p_geom.aspect_ratio > 0.0f) {
+		av_aspect = p_geom.aspect_ratio;
+	} else if (p_geom.base_width > 0 && p_geom.base_height > 0) {
+		av_aspect = (double)p_geom.base_width / (double)p_geom.base_height;
+	}
 }
 
 void LibretroHost::run_frame() {
@@ -1033,6 +1044,15 @@ bool LibretroHost::_on_environment(unsigned cmd, void *data) {
 		case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT: {
 			unsigned fmt = *reinterpret_cast<const unsigned *>(data);
 			pixel_format = fmt;
+			return true;
+		}
+		// O Mega Drive só sabe a proporção certa depois de começar a rodar. Só ela
+		// interessa aqui: o tamanho do quadro já chega em cada `video_refresh`.
+		case RETRO_ENVIRONMENT_SET_GEOMETRY: {
+			if (!data) {
+				return false;
+			}
+			ler_aspecto(*reinterpret_cast<const retro_game_geometry *>(data));
 			return true;
 		}
 		case RETRO_ENVIRONMENT_GET_CAN_DUPE: {

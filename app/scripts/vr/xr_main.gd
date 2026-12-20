@@ -174,8 +174,8 @@ func _ready() -> void:
 	_emu = EmuCore.new()
 	add_child(_emu)
 	_emu.falhou.connect(func(msg: String) -> void: _mostrar(msg))
-	_emu.iniciado.connect(func(w: int, h: int, _fps: float) -> void:
-		_aspecto_nativo = float(w) / float(h) if h > 0 else 4.0 / 3.0
+	_emu.iniciado.connect(func(_w: int, _h: int, _fps: float) -> void:
+		_aspecto_nativo = _emu.get_aspecto()
 		_aplicar_tela()
 		_mostrar("")
 	)
@@ -858,6 +858,11 @@ func _posicionar_label() -> void:
 
 
 func _atualizar_tela() -> void:
+	# O core pode trocar de proporção no meio do jogo. Só refaz a malha se mudou.
+	var aspecto := _emu.get_aspecto()
+	if not is_equal_approx(aspecto, _aspecto_nativo):
+		_aspecto_nativo = aspecto
+		_aplicar_tela()
 	if _emu.texture != null and _mat.albedo_texture != _emu.texture:
 		_mat.albedo_texture = _emu.texture
 		# A mesma textura nas duas: o que as separa é o recorte de UV, não a

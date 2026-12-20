@@ -5,6 +5,9 @@ extends Node
 ## cena desktop (Fase 0) quanto pela cena VR (Fase 1).
 
 signal iniciado(width: int, height: int, fps: float)
+## O quadro mudou de tamanho. Vem com o primeiro de cada jogo: o `iniciado` sai antes
+## dele, quando ainda não há tamanho nenhum.
+signal quadro_mudou(width: int, height: int)
 signal falhou(msg: String)
 
 ## Bus próprio para o áudio do emulador: o volume do menu mexe aqui, e não no
@@ -489,7 +492,14 @@ func _apos_carregar_rom(rom_path: String) -> void:
 	# O novo jogo pode ter outra taxa de amostragem; recria a cadeia de áudio.
 	_configurar_audio(_host.get_sample_rate())
 	_rodando = true
+	texture = null  # jogo novo do mesmo tamanho também precisa avisar `quadro_mudou`
 	iniciado.emit(_host.get_frame_width(), _host.get_frame_height(), _host.get_fps())
+
+
+## Proporção que o core pede, ou 4:3 sem jogo.
+func get_aspecto() -> float:
+	var a := _host.get_aspect_ratio() if _host != null else 0.0
+	return a if a > 0.0 else 4.0 / 3.0
 
 
 func get_sample_rate() -> float:
@@ -885,6 +895,7 @@ func _atualizar_video() -> void:
 	altura = img.get_height()
 	if texture == null or texture.get_width() != largura or texture.get_height() != altura:
 		texture = ImageTexture.create_from_image(img)
+		quadro_mudou.emit(largura, altura)
 	else:
 		texture.update(img)
 
