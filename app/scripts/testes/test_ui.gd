@@ -27,7 +27,7 @@ const PAGINAS := MenuRaiz.ABAS
 ## É **piso**, e não igualdade como no `test_sala`, porque aqui o número sobe de
 ## forma legítima: com `-- --rom` os dois blocos que hoje saem PULADO passam a
 ## conferir de verdade. Igualdade reprovaria justamente a execução mais completa.
-const CONFERENCIAS_MIN := 185
+const CONFERENCIAS_MIN := 187
 
 ## Onde moram as strings da interface. O teste lê o **CSV**, e não os
 ## `.translation` gerados: é o arquivo que uma pessoa edita, e é nele que uma
@@ -72,7 +72,7 @@ func _ready() -> void:
 	await _testar_remap(cfg, emu)
 	await _testar_eixo_fixo(cfg, emu)
 	await _testar_biblioteca(cfg, emu)
-	_testar_permissao_chega_depois(cfg)
+	await _testar_permissao_chega_depois(cfg, emu)
 	_testar_sistemas_completos()
 	_testar_primeira_carga_pelo_menu()
 	_testar_diretorio_de_sistema()
@@ -614,11 +614,14 @@ func _testar_botao_perfil(cfg: ConfigEmu, emu: EmuCore) -> void:
 
 ## Quem concede a permissão com o app aberto vê os jogos sem tocar em "Reescanear".
 ## No desktop a permissão existe sempre, então a falta dela é posta à mão.
-func _testar_permissao_chega_depois(cfg: ConfigEmu) -> void:
+func _testar_permissao_chega_depois(cfg: ConfigEmu, emu: EmuCore) -> void:
 	var modo := int(cfg.obter("roms/modo_lista"))
 	cfg.definir("roms/modo_lista", ConfigEmu.LISTA_BIBLIOTECA)
-	var pag := PagRoms.new(cfg)
-	add_child(pag)
+	var menu := MenuRaiz.new(cfg, emu)
+	add_child(menu)
+	var pag: PagRoms = menu._paginas["MENU_ROMS"]
+	var cores: PagCores = menu._paginas["MENU_CORES"]
+	_conferir(menu._vigia.is_stopped(), "com a permissão dada, o menu não fica conferindo")
 	pag._parar_varredura()
 	pag._varreu_nesta_sessao = true
 	pag._itens = []
@@ -626,12 +629,16 @@ func _testar_permissao_chega_depois(cfg: ConfigEmu) -> void:
 	pag.atualizar()
 	_conferir(pag._varredura == null, "sem novidade, a biblioteca não varre de novo")
 	pag._faltava_permissao = true
-	pag.notification(NOTIFICATION_APPLICATION_RESUMED)
-	_conferir(pag._varredura != null, "a permissão chegou: varre ao voltar dos Ajustes")
-	_conferir(not pag._faltava_permissao, "e só uma vez")
+	cores._banner.visible = true
+	menu._vigia.start(0.05)
+	await get_tree().create_timer(0.2).timeout
+	# Só começar uma varredura apaga este sinal; a varredura em si pode já ter acabado.
+	_conferir(not pag._faltava_permissao, "a permissão chegou: a biblioteca varre sozinha")
+	_conferir(menu._vigia.is_stopped(), "e o menu para de conferir")
+	_conferir(not cores._banner.visible, "a página Cores percebe junto, sem reabrir o menu")
 
 	pag._parar_varredura()
-	pag.free()
+	menu.free()
 	cfg.definir("roms/modo_lista", modo)
 
 
@@ -1152,6 +1159,8 @@ func _testar_pagina_cores() -> void:
 	add_child(pag)
 	await get_tree().process_frame
 
+	# O progresso aqui é escrito à mão; ligado, o baixador escreveria "0 KB" por cima.
+	pag._baixador.set_process(false)
 	pag._baixador._sistema = "snes"
 	pag._andamento["snes"] = "…"
 	pag._montar_lista()

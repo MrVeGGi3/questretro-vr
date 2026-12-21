@@ -96,8 +96,7 @@ func _init(cfg: ConfigEmu) -> void:
 	_bt_permitir.custom_minimum_size.x = 0
 	_bt_permitir.pressed.connect(func() -> void:
 		NavegadorRoms.pedir_permissao()
-		# Sai do app para os Ajustes do Android; ao voltar, reabrir o menu relê
-		# o estado da permissão.
+		# Abre os Ajustes do Android; o MenuRaiz percebe quando a chave é ligada.
 		_bt_permitir.text = "COMUM_LIGUE_AJUSTES"
 	)
 	rodape.add_child(_bt_permitir)
@@ -184,14 +183,6 @@ func _comecar_varredura() -> void:
 	_bt_varrer.text = "ROMS_PARAR"
 	_contagem.text = "ROMS_VARRENDO"
 	set_process(true)
-
-
-## A volta dos Ajustes do Android, com o menu ainda aberto: `atualizar()` só roda ao
-## abrir o menu, e a pessoa ficaria olhando para uma lista vazia.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_RESUMED and _faltava_permissao \
-			and NavegadorRoms.tem_permissao():
-		atualizar()
 
 
 func _process(_delta: float) -> void:

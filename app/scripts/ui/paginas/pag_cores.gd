@@ -66,6 +66,7 @@ func _init() -> void:
 ## última vez, e a página não pode contradizer a pasta.
 func atualizar() -> void:
 	_limpar_lista()
+	_banner.visible = not NavegadorRoms.tem_permissao()
 
 	if not Armazenamento.ativo():
 		# No desktop os cores vêm por `res://cores` e o fluxo de desenvolvimento já
@@ -73,8 +74,6 @@ func atualizar() -> void:
 		# o buildbot publica binário de Android, que não roda nesta máquina.
 		_aviso.text = "CORES_FORA_DO_HEADSET"
 		return
-
-	_banner.visible = not NavegadorRoms.tem_permissao()
 
 	_aviso.text = "CORES_AVISO"
 	_montar_lista()
@@ -131,8 +130,7 @@ func _banner_permissao() -> Control:
 	bt.custom_minimum_size.x = 0
 	bt.pressed.connect(func() -> void:
 		NavegadorRoms.pedir_permissao()
-		# Sai do app para os Ajustes do Android; ao voltar, `ao_abrir()` relê o
-		# estado e o banner some sozinho.
+		# Abre os Ajustes do Android; o MenuRaiz percebe quando a chave é ligada.
 		bt.text = "COMUM_LIGUE_AJUSTES"
 	)
 	linha.add_child(bt)

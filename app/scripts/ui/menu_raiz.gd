@@ -102,6 +102,7 @@ void fragment() {
 
 var _cfg: ConfigEmu
 var _emu: EmuCore
+var _vigia: Timer
 var _paginas: Dictionary = {}      ## nome -> Control
 var _botoes: Dictionary = {}       ## nome -> Button
 var _area: Control
@@ -228,6 +229,27 @@ func _atualizar_vidro() -> void:
 	_sidebar_sb.bg_color = lateral
 
 
+## Confere a permissão de arquivos uma vez por segundo, só enquanto ela falta. A volta
+## dos Ajustes não serve de gatilho: no Quest eles abrem por cima, e o app pode
+## perder o foco sem ser pausado nem retomado.
+func _vigiar_permissao() -> void:
+	if NavegadorRoms.tem_permissao():
+		_vigia.stop()
+	elif _vigia.is_inside_tree():
+		_vigia.start()
+	else:
+		_vigia.autostart = true
+
+
+## As duas páginas que dependem dela, e não só a que está aberta.
+func _conferir_permissao() -> void:
+	if not NavegadorRoms.tem_permissao():
+		return
+	_vigia.stop()
+	(_paginas["MENU_ROMS"] as PagRoms).atualizar()
+	(_paginas["MENU_CORES"] as PagCores).atualizar()
+
+
 func _criar_paginas() -> void:
 	var roms := PagRoms.new(_cfg)
 	roms.rom_escolhida.connect(func(caminho: String) -> void: rom_escolhida.emit(caminho))
@@ -246,6 +268,12 @@ func _criar_paginas() -> void:
 	# Depois de Saves porque é a página que se visita uma vez e esquece — ao
 	# contrário das outras, que se mexe a cada sessão.
 	_registrar("MENU_CORES", PagCores.new())
+
+	_vigia = Timer.new()
+	_vigia.wait_time = 1.0
+	_vigia.timeout.connect(_conferir_permissao)
+	add_child(_vigia)
+	_vigiar_permissao()
 
 
 func _registrar(nome: String, pag: Control) -> void:
@@ -280,6 +308,7 @@ func ao_abrir() -> void:
 	# Um core pode ter sido copiado à mão pelo USB desde a última vez, e a página
 	# não pode contradizer a pasta.
 	(_paginas["MENU_CORES"] as PagCores).atualizar()
+	_vigiar_permissao()
 	_atualizar_rodape()
 
 
