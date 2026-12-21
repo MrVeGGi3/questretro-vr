@@ -27,7 +27,7 @@ const PAGINAS := MenuRaiz.ABAS
 ## É **piso**, e não igualdade como no `test_sala`, porque aqui o número sobe de
 ## forma legítima: com `-- --rom` os dois blocos que hoje saem PULADO passam a
 ## conferir de verdade. Igualdade reprovaria justamente a execução mais completa.
-const CONFERENCIAS_MIN := 187
+const CONFERENCIAS_MIN := 195
 
 ## Onde moram as strings da interface. O teste lê o **CSV**, e não os
 ## `.translation` gerados: é o arquivo que uma pessoa edita, e é nele que uma
@@ -1021,6 +1021,13 @@ func _conferir_rodape_visivel(menu: MenuRaiz, pagina: String) -> void:
 	_conferir(fim <= float(TemaVR.PAINEL.y),
 			"o rodapé de %s termina dentro do painel (%d de %d)" % [
 				pagina, int(fim), TemaVR.PAINEL.y])
+	# Sem alinhamento, o botão estica pela altura toda do rodapé e encosta nas bordas.
+	var esticados: Array[String] = []
+	for filho in pag.rodape.get_children():
+		if filho is Button and filho.visible and filho.size.y > TemaVR.ALT_LINHA:
+			esticados.append("%s (%d)" % [filho.text, int(filho.size.y)])
+	_conferir(esticados.is_empty(), "os botões do rodapé de %s têm altura de botão%s" % [
+			pagina, "" if esticados.is_empty() else ": " + ", ".join(esticados)])
 
 
 ## Regressão: escolher uma ROM no menu, sem sessão aberta, tem de virar primeira

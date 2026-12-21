@@ -36,6 +36,8 @@ func _init(titulo: String) -> void:
 
 	rodape = HBoxContainer.new()
 	rodape.add_theme_constant_override("separation", 16)
+	# Botões com altura própria e centralizados; sem isto eles esticam até as bordas.
+	rodape.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var env_rodape := _com_margem(rodape, TemaVR.PAD, 0)
 	env_rodape.custom_minimum_size.y = TemaVR.ALT_RODAPE
 	col.add_child(env_rodape)
