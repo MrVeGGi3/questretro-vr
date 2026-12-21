@@ -22,14 +22,12 @@ const NADA := -1
 ## ficaria preso no último estado que teve.
 const IDS := 16
 
-## Origens físicas do Touch, na ordem em que a mão as encontra — a mesma ordem
-## em que a página as lista.
+## Origens físicas do Touch. As mesmas peças estão desenhadas no `MapaControle`.
 ##
 ## O primeiro campo é o **id**, que entra na chave de configuração e no nome do
 ## nó: ele não traduz, e é por ele que o teste acha a linha. O segundo é chave de
-## tradução, e não o rótulo pronto — a página joga o que está aqui direto no
-## `Label`, então texto literal apareceria em português com `--language en`, ao
-## lado das linhas de eixo que já traduzem.
+## tradução, e não o rótulo pronto: texto literal apareceria em português com
+## `--language en`.
 const ORIGENS := [
 	["dir_ax", "INPUT_BOTAO_A_DIR"],
 	["dir_by", "INPUT_BOTAO_B_DIR"],

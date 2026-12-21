@@ -27,7 +27,7 @@ const PAGINAS := MenuRaiz.ABAS
 ## É **piso**, e não igualdade como no `test_sala`, porque aqui o número sobe de
 ## forma legítima: com `-- --rom` os dois blocos que hoje saem PULADO passam a
 ## conferir de verdade. Igualdade reprovaria justamente a execução mais completa.
-const CONFERENCIAS_MIN := 206
+const CONFERENCIAS_MIN := 208
 
 ## Onde moram as strings da interface. O teste lê o **CSV**, e não os
 ## `.translation` gerados: é o arquivo que uma pessoa edita, e é nele que uma
@@ -913,6 +913,13 @@ func _testar_mapa_controle(cfg: ConfigEmu, emu: EmuCore) -> void:
 	_conferir(mapa.aceso("dir_ax"), "e quem segue apertado continua aceso")
 	cfg.definir(chave, antes)
 
+	# Onde o analógico vira D-pad, ele acende no mesmo ponto em que o jogo passa a valer.
+	var engaja := float(cfg.obter("input/dpad_engaja"))
+	menu.mostrar_controles({"esq_stick": Vector2(engaja - 0.05, 0)})
+	_conferir(not mapa.aceso("esq_stick"), "analógico antes da zona morta não acende")
+	menu.mostrar_controles({"esq_stick": Vector2(engaja + 0.05, 0)})
+	_conferir(mapa.aceso("esq_stick"), "e depois dela acende")
+
 	menu.mostrar_controles({})
 	_conferir(not mapa.aceso("dir_ax") and not mapa.aceso("esq_stick"),
 			"soltar apaga o mapa")
@@ -929,7 +936,7 @@ func _testar_mapa_controle(cfg: ConfigEmu, emu: EmuCore) -> void:
 
 
 ## Todo sistema que o navegador reconhece precisa das quatro peças: core, nome,
-## linhas de eixo e mapa de botões completo.
+## analógicos e mapa de botões completo.
 ##
 ## Acrescentar um sistema toca em quatro arquivos diferentes, e esquecer um deles
 ## não dá erro nenhum — dá um jogo que abre com o controle morto, ou uma página

@@ -20,8 +20,7 @@ const INK     := Color("efecf4")   ## texto principal
 const DIM     := Color("9992a6")   ## texto secundário, itens inativos
 const ACCENT  := Color("9a85e8")   ## seleção, botão primário, foco
 
-# Cores dos botões do Super Famicom. Só aparecem nos chips A/B/X/Y da página
-# de Input, onde codificam qual botão é qual — nunca como enfeite.
+# Cores dos botões do Super Famicom, usadas nos avisos, nos favoritos e no que apaga.
 const BTN_A := Color("c4514a")
 const BTN_B := Color("d4a43c")
 const BTN_X := Color("4c8cc4")

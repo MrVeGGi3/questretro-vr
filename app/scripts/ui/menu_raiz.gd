@@ -295,11 +295,19 @@ func mostrar(nome: String) -> void:
 		_realcar(_botoes[chave], chave == nome)
 
 
-## Repassa o estado dos controles à página Input, e só quando ela está à vista.
+## Se a página Input está à vista. O `xr_main` pergunta antes de ler os controles.
+func quer_controles() -> bool:
+	return _paginas["MENU_INPUT"].visible
+
+
 func mostrar_controles(estado: Dictionary) -> void:
-	var pag := _paginas["MENU_INPUT"] as PagInput
-	if pag.visible:
-		pag.mostrar_controles(estado)
+	(_paginas["MENU_INPUT"] as PagInput).mostrar_controles(estado)
+
+
+## O jogo mudou com o painel aberto: a ROM escolhida falhou e o console anterior saiu.
+func jogo_mudou() -> void:
+	(_paginas["MENU_INPUT"] as PagInput).atualizar()
+	_atualizar_rodape()
 
 
 ## Chamada quando o painel abre: relê o que pode ter mudado por fora

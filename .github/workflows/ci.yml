@@ -215,6 +215,11 @@ jobs:
       - name: Menu e páginas em inglês (xvfb)
         run: xvfb-run -a godot --language en --xr-mode off --path app res://cenas/test_ui.tscn
 
+      # O mapa dos controles com a cena de VR em volta: troca um botão com o laser e
+      # confere que o jogo recebe o que a página mostra. O `test_ui` só vê a página.
+      - name: Mapa dos controles (xvfb)
+        run: xvfb-run -a godot --xr-mode off --path app res://cenas/test_mapa.tscn
+
       # A sala e a geometria da tela. Faltava aqui, e a falta cobrou: o teste
       # ficou quebrado três commits em silêncio, porque a renomeação das chaves de
       # `PagTela.PREDEFINICOES` não passa por nada que o CI rodasse — só apareceu
@@ -237,6 +242,7 @@ jobs:
           mkdir -p capturas
           cp "$HOME/.local/share/godot/app_userdata/QuestRetro"/ui_*.png capturas/ || true
           cp "$HOME/.local/share/godot/app_userdata/QuestRetro"/sala_*.png capturas/ || true
+          cp "$HOME/.local/share/godot/app_userdata/QuestRetro"/mapa_*.png capturas/ || true
           ls -1 capturas/
 
       - name: Guardar as capturas

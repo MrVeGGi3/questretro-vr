@@ -110,6 +110,7 @@ INPUT_DEST_CANETA,CANETA,STYLUS
 INPUT_DEST_TELA,TELA,SCREEN
 INPUT_DEST_NADA,Nada,None
 INPUT_MAPA_AJUDA,Aperte um botão para ver. Toque num nome com moldura para trocar,Press a button to see it. Point at a framed name to change it
+INPUT_MAPA_TROCAR,Toque num nome com moldura para trocar,Point at a framed name to change it
 INPUT_ESCOLHER,%s: escolha a função,%s: choose what it does
 INPUT_BOTAO_A_DIR,Botão A (direito),A button (right)
 INPUT_BOTAO_B_DIR,Botão B (direito),B button (right)

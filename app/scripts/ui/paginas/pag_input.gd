@@ -4,8 +4,8 @@ extends PagBase
 ## conversão analógico → D-pad.
 ##
 ## O mapa muda com o sistema da ROM, e o **nome** de cada destino vem do core:
-## o mesmo `JOYPAD_L2` é "Z Trigger" no N64 e não existe no SNES. Por isso a
-## coluna da direita sai de `EmuCore.descritores_input()`
+## o mesmo `JOYPAD_L2` é "Z Trigger" no N64 e não existe no SNES. Por isso o
+## rótulo de cada botão sai de `EmuCore.descritores_input()`
 ## (`SET_INPUT_DESCRIPTORS`) e não de tabela escrita aqui — foi o que já me
 ## salvou de mostrar "A" onde o core entende "B".
 ##
@@ -53,6 +53,7 @@ var _ajuda: Label
 var _mapa: MapaControle
 var _escolhas: VBoxContainer   ## destinos da peça tocada, embaixo do mapa
 var _origem_aberta := ""
+var _refazer_pendente := false
 var _secao_dpad: VBoxContainer
 var _secao_guidao: VBoxContainer
 var _bt_perfil: Button
@@ -95,13 +96,18 @@ func _init(cfg: ConfigEmu, emu: EmuCore) -> void:
 	_secao_guidao = _montar_guidao(cfg)
 	conteudo.add_child(_secao_guidao)
 
-	# Os dois mudam rótulos do mapa. Sem isto a página ficaria mentindo até o painel
-	# ser reaberto.
+	# Tudo isto muda o mapa. Sem ouvir, a página ficaria mentindo até o painel ser
+	# reaberto. Restaurar mexe em dezenas de chaves de uma vez, daí juntar as do remap.
 	cfg.mudou.connect(func(chave: String, _v: Variant) -> void:
 		if chave in ["input/n64_guidao", "app/mao_aponta"]:
-			atualizar())
+			atualizar()
+		elif chave == "input/dpad_engaja":
+			_ajustar_limiar()
+		elif chave.begins_with("input/mapa_") and not _refazer_pendente:
+			_refazer_pendente = true
+			_refazer.call_deferred())
 
-	cfg.perfil_mudou.connect(func(_ativo: bool) -> void: _atualizar_perfil())
+	cfg.perfil_mudou.connect(func(_ativo: bool) -> void: atualizar())
 
 	# Depois de montar as seções: atualizar() decide qual delas aparece.
 	atualizar()
@@ -286,6 +292,16 @@ func atualizar() -> void:
 	_secao_dpad.visible = not e_n64
 
 	_mapa.rotular(_destinos_do_mapa(sistema))
+	_ajustar_limiar()
+
+
+func _refazer() -> void:
+	_refazer_pendente = false
+	atualizar()
+
+
+func _ajustar_limiar() -> void:
+	_mapa.limiar_esq = 0.2 if _sistema() == "n64" else float(_cfg.obter("input/dpad_engaja"))
 
 
 ## O que as mãos estão fazendo agora. O `xr_main` chama a cada frame com o painel
@@ -372,7 +388,8 @@ func _fechar_escolhas() -> void:
 	_mapa.escolher("")
 	_ajuda.text = "INPUT_MAPA_AJUDA"
 	if _guidao_ligado():
-		_ajuda.text = tr("INPUT_EIXO_POSE") + " → " + tr("INPUT_DEST_MANCHE")
+		_ajuda.text = tr("INPUT_EIXO_POSE") + " → " + tr("INPUT_DEST_MANCHE") \
+				+ ". " + tr("INPUT_MAPA_TROCAR")
 	_ajuda.add_theme_color_override("font_color", TemaVR.DIM)
 	for filho in _escolhas.get_children():
 		_escolhas.remove_child(filho)

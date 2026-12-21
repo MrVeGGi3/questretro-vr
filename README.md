@@ -750,7 +750,7 @@ console, e o sinal que de fato troca a ROM) é conferida por clique em `test_ui`
   "arcade virtual" do plano.
 - **Fase 5** — mais consoles. **Mega Drive** e **Sega CD** pelo genesis_plus_gx,
   que é um core só para os dois. Acrescentar um sistema toca em quatro lugares
-  (core, nome, linhas de eixo, mapa de botões) e esquecer um não dá erro nenhum —
+  (core, nome, analógicos, mapa de botões) e esquecer um não dá erro nenhum —
   dá controle morto no headset —, então `test_ui` passou a conferir os quatro
   para todo sistema que o navegador reconhece.
 
@@ -778,6 +778,7 @@ sem build e sideload.
 Para ver as páginas do menu sem headset nenhum:
 
 ```bash
+xvfb-run -a godot --xr-mode off --path app res://cenas/test_mapa.tscn # -> user://mapa_*.png
 xvfb-run -a godot --xr-mode off --path app res://cenas/test_ui.tscn   # -> user://ui_*.png
 ```
 

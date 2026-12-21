@@ -107,6 +107,8 @@ func abrir() -> void:
 	visible = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	menu.ao_abrir()
+	# Gatilho que já vem apertado não é clique no menu.
+	_gatilho_antes = _controle != null and _controle.get_float(&"trigger") > 0.6
 	_posicionar()
 	_animar(Vector3.ONE)
 	if _laser != null:
@@ -115,6 +117,8 @@ func abrir() -> void:
 
 func fechar() -> void:
 	_aberto = false
+	# Adiado porque quem fecha costuma ser um clique ainda em curso.
+	_largar_clique.call_deferred()
 	if _laser != null:
 		_laser.visible = false
 	if _mira != null:
@@ -125,6 +129,16 @@ func fechar() -> void:
 			visible = false
 			_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	)
+
+
+## Desfaz um gatilho que ficou apertado quando o painel fechou. Soltar na posição do
+## laser contaria como clique; esconder o menu cancela sem clicar.
+func _largar_clique() -> void:
+	if _aberto or not _gatilho_antes:
+		return
+	_gatilho_antes = false
+	menu.visible = false
+	menu.visible = true
 
 
 func _process(delta: float) -> void:

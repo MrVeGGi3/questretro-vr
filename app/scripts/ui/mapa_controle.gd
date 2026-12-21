@@ -39,6 +39,18 @@ const PECAS := {
 ## que travou.
 const FIXAS := ["esq_stick", "dir_stick", "esq_menu"]
 
+## Tamanho desenhado do gatilho e do grip, que também é o alvo deles.
+const TAM_GATILHO := Vector2(84, 52)
+const TAM_GRIP := Vector2(36, 66)
+
+## Quanto o analógico esquerdo precisa andar para acender. Onde ele vira D-pad, é o
+## mesmo limiar do jogo: acender antes ensinaria a zona morta errada.
+var limiar_esq := 0.2:
+	set(v):
+		limiar_esq = v
+		_vestir("esq_stick")
+		queue_redraw()
+
 var _estado := {}
 var _rotulos := {}   ## peça → Button (trocável) ou Label (fixa) com o destino
 var _escolhida := ""
@@ -68,6 +80,10 @@ func _init() -> void:
 		rot.add_theme_font_size_override("font_size", TemaVR.TXT_DESC)
 		add_child(rot)
 		_rotulos[peca] = rot
+		# O mínimo de um texto que quebra depende da largura e só é refeito depois. Sem
+		# isto, um nome recebido com a página ainda sem largura deixava o rótulo alto
+		# para sempre, por cima do vizinho.
+		rot.minimum_size_changed.connect(func() -> void: _arrumar.call_deferred())
 		_vestir(peca)
 	resized.connect(_arrumar)
 
@@ -76,6 +92,7 @@ func _init() -> void:
 func rotular(destinos: Dictionary) -> void:
 	for peca: String in _rotulos:
 		_rotulos[peca].set("text", destinos.get(peca, ""))
+	_arrumar()
 
 
 func rotulo(peca: String) -> String:
@@ -94,10 +111,15 @@ func escolher(peca: String) -> void:
 
 ## Estado das mãos: bool por peça, e Vector2 nos analógicos.
 func refletir(estado: Dictionary) -> void:
-	if estado == _estado:
+	var novo := estado.duplicate()
+	for stick: String in ["esq_stick", "dir_stick"]:
+		if novo.has(stick):
+			# O analógico treme parado; sem arredondar, o mapa se redesenharia a cada frame.
+			novo[stick] = (novo[stick] as Vector2).snappedf(0.02)
+	if novo == _estado:
 		return
 	var antes := _estado
-	_estado = estado.duplicate()
+	_estado = novo
 	for peca: String in PECAS:
 		if _aceso(peca, antes) != _aceso(peca, _estado):
 			_vestir(peca)
@@ -108,11 +130,12 @@ func aceso(peca: String) -> bool:
 	return _aceso(peca, _estado)
 
 
-static func _aceso(peca: String, estado: Dictionary) -> bool:
+func _aceso(peca: String, estado: Dictionary) -> bool:
 	var v: Variant = estado.get(peca, false)
 	if v is Vector2:
-		# Folga pequena: analógico solto nunca para exatamente no zero.
-		return v.length() > 0.2 or bool(estado.get(peca + "_clique", false))
+		# Nunca zero: analógico solto não para exatamente no centro.
+		var limiar := limiar_esq if peca == "esq_stick" else 0.2
+		return v.length() >= limiar or bool(estado.get(peca + "_clique", false))
 	return bool(v)
 
 
@@ -122,10 +145,21 @@ func _gui_input(evento: InputEvent) -> void:
 	if clique == null or not clique.pressed or clique.button_index != MOUSE_BUTTON_LEFT:
 		return
 	for peca: String in PECAS:
-		if not peca in FIXAS and _pos(peca).distance_to(clique.position) < 24.0:
+		if not peca in FIXAS and _pega(peca, clique.position):
 			accept_event()
 			tocado.emit(peca)
 			return
+
+
+func _pega(peca: String, p: Vector2) -> bool:
+	var tam := Vector2.ZERO
+	if peca.ends_with("trigger"):
+		tam = TAM_GATILHO
+	elif peca.ends_with("grip"):
+		tam = TAM_GRIP
+	else:
+		return _pos(peca).distance_to(p) < 24.0
+	return Rect2(_pos(peca) - tam * 0.5, tam).has_point(p)
 
 
 func _vestir(peca: String) -> void:
@@ -164,8 +198,11 @@ func _para_direita(peca: String) -> bool:
 func _arrumar() -> void:
 	var folga := RAIO_FACE + 18.0
 	var largura := size.x * 0.25 - folga - 5.0
+	if largura <= 0.0:
+		return
 	for peca: String in PECAS:
 		var rot: Control = _rotulos[peca]
+		_ajustar_letra(rot, largura)
 		rot.size = Vector2(largura, ALT_ROTULO)
 		rot.position = Vector2(
 				_centro(PECAS[peca][1]).x + (folga if _para_direita(peca) else -folga - largura),
@@ -173,13 +210,26 @@ func _arrumar() -> void:
 	queue_redraw()
 
 
+## Diminui a letra só do nome que não cabe ("Make microphone noise", no DS).
+func _ajustar_letra(rot: Control, largura: float) -> void:
+	var fonte := rot.get_theme_font("font")
+	var util := largura - 12.0
+	var texto := tr(rot.get("text"))
+	var tam := TemaVR.TXT_DESC
+	while tam > 13 and fonte.get_multiline_string_size(texto, HORIZONTAL_ALIGNMENT_CENTER,
+			util, tam).y > ALT_ROTULO - 6.0:
+		tam -= 1
+	if rot.get_theme_font_size("font_size") != tam:
+		rot.add_theme_font_size_override("font_size", tam)
+
+
 func _draw() -> void:
 	# Gatilho e grip por baixo do corpo: só a parte que o dedo alcança aparece.
 	for mao: String in ["esq", "dir"]:
 		_ligar(mao + "_trigger")
 		_ligar(mao + "_grip")
-		_bloco(_pos(mao + "_trigger"), Vector2(84, 52), mao + "_trigger")
-		_bloco(_pos(mao + "_grip"), Vector2(36, 66), mao + "_grip")
+		_bloco(_pos(mao + "_trigger"), TAM_GATILHO, mao + "_trigger")
+		_bloco(_pos(mao + "_grip"), TAM_GRIP, mao + "_grip")
 	_desenhar_corpo(-1)
 	_desenhar_corpo(1)
 

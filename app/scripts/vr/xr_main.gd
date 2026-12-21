@@ -903,6 +903,8 @@ func _trocar_rom(caminho: String) -> void:
 		# Jogo novo, repouso novo: o centro da sessão anterior foi capturado com
 		# o jogador em outra posição, e herdá-lo faria a nave sair torta.
 		_centrar_guidao()
+	else:
+		_painel.menu.jogo_mudou()
 
 
 # ---------------------------------------------------------------------------
@@ -924,7 +926,8 @@ func _ler_input_vr(delta: float) -> void:
 		# Com o menu aberto o gatilho direito é clique, não R: congela o jogo.
 		_emu.limpar_input()
 		_esconder_caneta()
-		_painel.menu.mostrar_controles(_estado_controles())
+		if _painel.menu.quer_controles():
+			_painel.menu.mostrar_controles(_estado_controles())
 		_painel_antes = true
 		return
 
@@ -1254,8 +1257,10 @@ func _passo_menu(agora: bool, delta: float) -> void:
 				_aviso_menu.segurando(_menu_desde / MENU_SEGURAR, _painel.esta_aberto())
 	elif _menu_antes and not _menu_consumido:
 		# Soltou antes do tempo: vale como Start. Sem jogo não há quem o receba, e
-		# o silêncio parecia botão quebrado.
-		_start_restante = START_PULSO
+		# o silêncio parecia botão quebrado. Com o painel aberto não vale nada: o pulso
+		# ficaria guardado e apertaria Start no jogo ao fechar.
+		if not _painel.esta_aberto():
+			_start_restante = START_PULSO
 		if _emu.rom_atual.is_empty() and not _painel.esta_aberto():
 			_aviso_menu.dica()
 		else:

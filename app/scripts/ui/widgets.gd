@@ -186,7 +186,7 @@ static func mono(texto: String, cor: Color = TemaVR.DIM) -> Label:
 	return lab
 
 
-## Chip de botão do controle (A/B/X/Y e afins) da página de Input.
+## Etiqueta curta com moldura colorida, como o estado de um core.
 static func chip(texto: String, cor: Color) -> Control:
 	var lab := Label.new()
 	lab.text = texto

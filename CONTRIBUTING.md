@@ -34,6 +34,7 @@ godot --headless --xr-mode off --path app res://cenas/test_biblioteca.tscn
 godot --headless --xr-mode off --path app res://cenas/test_saves.tscn
 xvfb-run -a godot --xr-mode off --path app res://cenas/test_ui.tscn
 xvfb-run -a godot --language en --xr-mode off --path app res://cenas/test_ui.tscn
+xvfb-run -a godot --xr-mode off --path app res://cenas/test_mapa.tscn
 ```
 
 `--xr-mode off` **não é opcional**: o projeto liga OpenXR e, sem runtime ativo, o
@@ -110,6 +111,7 @@ godot --headless --xr-mode off --path app res://cenas/test_biblioteca.tscn
 godot --headless --xr-mode off --path app res://cenas/test_saves.tscn
 xvfb-run -a godot --xr-mode off --path app res://cenas/test_ui.tscn
 xvfb-run -a godot --language en --xr-mode off --path app res://cenas/test_ui.tscn
+xvfb-run -a godot --xr-mode off --path app res://cenas/test_mapa.tscn
 ```
 
 `--xr-mode off` is **not optional**: the project enables OpenXR and, with no active
