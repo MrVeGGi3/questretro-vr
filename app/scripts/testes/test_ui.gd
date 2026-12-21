@@ -27,7 +27,7 @@ const PAGINAS := MenuRaiz.ABAS
 ## É **piso**, e não igualdade como no `test_sala`, porque aqui o número sobe de
 ## forma legítima: com `-- --rom` os dois blocos que hoje saem PULADO passam a
 ## conferir de verdade. Igualdade reprovaria justamente a execução mais completa.
-const CONFERENCIAS_MIN := 204
+const CONFERENCIAS_MIN := 206
 
 ## Onde moram as strings da interface. O teste lê o **CSV**, e não os
 ## `.translation` gerados: é o arquivo que uma pessoa edita, e é nele que uma
@@ -723,7 +723,7 @@ func _testar_gatilhos_do_canhoto() -> void:
 			== MapaInput.chave("snes", "esq_trigger"), "fora do DS nada troca")
 
 
-## O remap pela página: tocar na linha abre os destinos, tocar num destino grava.
+## O remap pela página: tocar no botão do mapa abre os destinos, tocar num destino grava.
 ## E — o ponto de tudo isto — o que ele grava vai para o perfil do cartucho, sem
 ## mexer no mapa dos outros jogos.
 func _testar_remap(cfg: ConfigEmu, emu: EmuCore) -> void:
@@ -744,7 +744,7 @@ func _testar_remap(cfg: ConfigEmu, emu: EmuCore) -> void:
 
 	var linha := menu.find_child("Origem_dir_ax", true, false) as Button
 	if linha == null:
-		_conferir(false, "achei a linha do botão A na página de Input")
+		_conferir(false, "achei o botão A no mapa da página Input")
 		vp.queue_free()
 		return
 
@@ -757,10 +757,10 @@ func _testar_remap(cfg: ConfigEmu, emu: EmuCore) -> void:
 	await get_tree().process_frame
 	var alvo := menu.find_child("Destino_dir_ax_%d" % LibretroHost.JOYPAD_Y, true, false) as Button
 	if alvo == null:
-		_conferir(false, "o toque na linha abriu a lista de destinos")
+		_conferir(false, "o toque no mapa abriu a lista de destinos")
 		vp.queue_free()
 		return
-	_conferir(true, "o toque na linha abre a lista de destinos")
+	_conferir(true, "o toque no mapa abre a lista de destinos")
 
 	# O seletor aberto em PNG: é a única forma de ver se a grade de destinos cabe
 	# na largura do painel e se as linhas debaixo foram empurradas para fora.
@@ -790,23 +790,14 @@ func _testar_remap(cfg: ConfigEmu, emu: EmuCore) -> void:
 	await get_tree().process_frame
 
 
-## As linhas de **eixo** do N64, ligando e desligando o modo guidão.
+## Os analógicos do N64, ligando e desligando o modo guidão.
 ##
 ## Nasceu de um relato ("desativar o Modo Manche bloqueia a edição do analógico
-## esquerdo") cuja apuração deu o contrário do título: a linha do analógico nunca
-## foi tocável, em sistema nenhum — ela é `_linha_fixa`, sem `Button`. O que o
-## modo fez foi deixar a palavra **MANCHE** naquela linha depois de desligado, e
-## uma linha que não responde ao toque com o nome do modo escrito nela se lê como
-## sobra travada.
-##
-## Então é isto que o teste prende, nesta ordem: que ligar e desligar devolve a
-## lista exatamente como estava; que o analógico continua **fora** do remap nos
-## dois estados (não é o que se conserta aqui, e virar tocável por acidente seria
-## regressão); e que o destino dele não repete mais o nome do modo.
+## esquerdo"): o analógico nunca foi trocável, mas ficava com o nome do modo escrito nele
+## depois de desligado, e isso se lia como sobra travada. O teste prende que ele diz outra
+## coisa, que não vira botão, e que desligar o modo devolve o rótulo.
 func _testar_eixo_fixo(cfg: ConfigEmu, emu: EmuCore) -> void:
-	# A página mostra o mapa do console em execução, e sem ROM isso é o SNES. O
-	# relato é do N64, e o campo é GDScript comum — dizer o sistema é o que
-	# dispensa uma ROM que o CI não tem.
+	# O campo é GDScript comum: dizer o sistema dispensa uma ROM que o CI não tem.
 	var sistema_antes := emu.sistema
 	emu.sistema = "n64"
 	var guidao_antes := bool(cfg.obter("input/n64_guidao"))
@@ -820,43 +811,33 @@ func _testar_eixo_fixo(cfg: ConfigEmu, emu: EmuCore) -> void:
 	menu.mostrar("MENU_INPUT")
 	await get_tree().process_frame
 
-	var chip := menu.find_child("Chip_INPUT_EIXO_ESQ", true, false) as Label
-	if chip == null:
-		_conferir(false, "achei a linha do analógico esquerdo na página de Input")
-		vp.queue_free()
-		return
-	var desligado := chip.text
-	_conferir(desligado != "INPUT_DEST_MANCHE",
+	var pag := menu._paginas["MENU_INPUT"] as PagInput
+	var desligado := pag._mapa.rotulo("esq_stick")
+	_conferir(desligado == "INPUT_DEST_ANALOGICO",
 			"com o guidão desligado o analógico esquerdo não diz o nome do modo (diz %s)"
 					% desligado)
-	_conferir(menu.find_child("Origem_INPUT_EIXO_ESQ", true, false) == null,
-			"e ele não é uma linha remapeável, que é o que a página sempre disse")
+	_conferir(pag._mapa._rotulos["esq_stick"] is Label,
+			"e ele não é um botão, que é o que o desenho sem moldura diz")
 
 	cfg.definir("input/n64_guidao", true)
 	await get_tree().process_frame
-	var pose := menu.find_child("Chip_INPUT_EIXO_POSE", true, false) as Label
-	_conferir(pose != null and pose.text == "INPUT_DEST_MANCHE",
-			"com o guidão ligado, quem vira o manche é a pose das duas mãos")
-	_conferir(menu.find_child("Chip_INPUT_EIXO_ESQ", true, false) == null,
-			"e a linha do analógico esquerdo sai da lista")
+	_conferir(pag._ajuda.text.contains(tr("INPUT_DEST_MANCHE")),
+			"com o guidão ligado, a página diz que o manche é a pose das duas mãos")
+	_conferir(pag._mapa.rotulo("esq_stick") == "INPUT_DEST_CENTRAR",
+			"e o analógico esquerdo passa a centralizar")
 
-	# O que o relato dizia que não voltava.
 	cfg.definir("input/n64_guidao", false)
 	await get_tree().process_frame
-	var de_volta := menu.find_child("Chip_INPUT_EIXO_ESQ", true, false) as Label
-	_conferir(de_volta != null and de_volta.text == desligado,
-			"desligar o guidão devolve a linha do analógico esquerdo como estava")
-	_conferir(menu.find_child("Chip_INPUT_EIXO_POSE", true, false) == null,
-			"e tira a linha da pose das mãos junto")
+	_conferir(pag._mapa.rotulo("esq_stick") == desligado,
+			"desligar o guidão devolve o analógico esquerdo como estava")
+	_conferir(pag._ajuda.text == "INPUT_MAPA_AJUDA", "e tira o aviso do manche junto")
 
-	# Nenhum dos oito botões remapeáveis foi levado no caminho: a queixa era de
-	# edição bloqueada, e sumir com um deles seria bloquear de verdade.
 	var vistos := 0
 	for entrada in MapaInput.ORIGENS:
-		if menu.find_child("Origem_%s" % entrada[0], true, false) != null:
+		if menu.find_child("Origem_%s" % entrada[0], true, false) is Button:
 			vistos += 1
 	_conferir(vistos == MapaInput.ORIGENS.size(),
-			"e as %d linhas remapeáveis continuam todas lá (%d)"
+			"e os %d botões remapeáveis continuam todos no mapa (%d)"
 					% [MapaInput.ORIGENS.size(), vistos])
 
 	cfg.definir("input/n64_guidao", guidao_antes)
@@ -865,8 +846,8 @@ func _testar_eixo_fixo(cfg: ConfigEmu, emu: EmuCore) -> void:
 	await get_tree().process_frame
 
 
-## O mapa do controle: o botão apertado acende no desenho e na lista, o rótulo segue o
-## remap, e soltar apaga. Quem lê o OpenXR é o `xr_main`; aqui o estado entra pronto.
+## O mapa do controle: o botão apertado acende, o rótulo segue o remap, soltar apaga, e
+## tocar no desenho abre as opções numa grade que cabe sem rolar. Quem lê o OpenXR é o `xr_main`; aqui o estado entra pronto.
 func _testar_mapa_controle(cfg: ConfigEmu, emu: EmuCore) -> void:
 	var sistema_antes := emu.sistema
 	emu.sistema = "snes"
@@ -881,15 +862,16 @@ func _testar_mapa_controle(cfg: ConfigEmu, emu: EmuCore) -> void:
 
 	var pag := menu._paginas["MENU_INPUT"] as PagInput
 	var mapa := pag._mapa
-	for entrada in MapaInput.ORIGENS:
-		if not MapaControle.PECAS.has(entrada[0]):
-			_conferir(false, "o mapa desenha a origem %s" % entrada[0])
-
 	var fora: Array[String] = []
-	for lab: Label in mapa._rotulos.values():
-		if lab.visible and not Rect2(Vector2.ZERO, mapa.size).encloses(lab.get_rect()):
-			fora.append(lab.name)
-	_conferir(fora.is_empty(), "os rótulos cabem no mapa%s" % (
+	var rotulos: Array = mapa._rotulos.values()
+	for i in rotulos.size():
+		var r: Rect2 = rotulos[i].get_rect()
+		if not Rect2(Vector2.ZERO, mapa.size).encloses(r):
+			fora.append(rotulos[i].name)
+		for j in range(i + 1, rotulos.size()):
+			if r.intersects(rotulos[j].get_rect()):
+				fora.append("%s sobre %s" % [rotulos[i].name, rotulos[j].name])
+	_conferir(fora.is_empty(), "os rótulos cabem no mapa sem se cobrir%s" % (
 			"" if fora.is_empty() else ": " + ", ".join(fora)))
 
 	var estado := {"dir_ax": true, "esq_trigger": true, "esq_stick": Vector2(0.9, 0.3)}
@@ -897,33 +879,48 @@ func _testar_mapa_controle(cfg: ConfigEmu, emu: EmuCore) -> void:
 	_conferir(mapa.aceso("dir_ax") and mapa.aceso("esq_trigger") and mapa.aceso("esq_stick")
 			and not mapa.aceso("dir_by") and not mapa.aceso("dir_stick"),
 			"só o que está apertado acende no mapa")
-	var linha := func(origem: String) -> bool:
-		return not pag._botoes_linha[origem].get_theme_stylebox("normal") is StyleBoxEmpty
-	_conferir(linha.call("dir_ax") and not linha.call("dir_by"),
-			"e a linha do botão acende junto na lista")
+
+	# Clique de verdade no desenho do botão B, e não no nome dele.
+	var clique := InputEventMouseButton.new()
+	clique.button_index = MOUSE_BUTTON_LEFT
+	clique.pressed = true
+	clique.position = mapa.global_position + mapa._pos("dir_by")
+	clique.global_position = clique.position
+	vp.push_input(clique)
+	for i in 3:
+		await get_tree().process_frame
+	var grade := pag._escolhas.get_child(0) as Control if pag._escolhas.get_child_count() > 0 else null
+	_conferir(pag._origem_aberta == "dir_by" and grade != null,
+			"tocar no desenho do botão abre as opções dele")
+	if grade != null:
+		var fim := grade.get_global_rect().end.y
+		var limite := _achar_scroll(menu).get_global_rect().end.y
+		_conferir(fim <= limite, "e elas cabem na tela sem rolar (%d de %d)" % [fim, limite])
 
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	_salvar(vp, "input_mapa")
+	mapa.tocado.emit("dir_by")
+	_conferir(pag._escolhas.get_child_count() == 0, "tocar de novo fecha")
 
 	var chave := MapaInput.chave("snes", "dir_ax")
 	var antes := int(cfg.obter(chave))
 	cfg.definir(chave, MapaInput.NADA)
 	pag.atualizar()
-	_conferir((mapa._rotulos["dir_ax"] as Label).text == "INPUT_DEST_NADA",
+	_conferir(mapa.rotulo("dir_ax") == "INPUT_DEST_NADA",
 			"remapear troca o rótulo no mapa")
-	_conferir(linha.call("dir_ax"), "e quem segue apertado continua aceso na lista refeita")
+	_conferir(mapa.aceso("dir_ax"), "e quem segue apertado continua aceso")
 	cfg.definir(chave, antes)
 
 	menu.mostrar_controles({})
-	_conferir(not mapa.aceso("dir_ax") and not mapa.aceso("esq_stick")
-			and not linha.call("dir_ax"), "soltar apaga o mapa e a linha")
+	_conferir(not mapa.aceso("dir_ax") and not mapa.aceso("esq_stick"),
+			"soltar apaga o mapa")
 
 	emu.sistema = "nds"
 	pag.atualizar()
 	var gatilho := "esq_trigger" if int(cfg.obter("app/mao_aponta")) == 1 else "dir_trigger"
-	_conferir((mapa._rotulos[gatilho] as Label).text == "INPUT_DEST_CANETA",
+	_conferir(mapa.rotulo(gatilho) == "INPUT_DEST_CANETA",
 			"no DS o gatilho da mão que aponta aparece como caneta")
 
 	emu.sistema = sistema_antes
@@ -946,7 +943,7 @@ func _testar_sistemas_completos() -> void:
 	for sis: String in sistemas:
 		_conferir(EmuCore.CORES.has(sis), "%s tem core declarado" % sis)
 		_conferir(NavegadorRoms.NOMES_SISTEMA.has(sis), "%s tem nome legível" % sis)
-		_conferir(PagInput.EIXOS.has(sis), "%s declara as linhas de eixo" % sis)
+		_conferir(PagInput.ANALOGICOS.has(sis), "%s declara os analógicos" % sis)
 
 		if EmuCore.CORES.has(sis):
 			for plat: String in ["desktop", "android"]:

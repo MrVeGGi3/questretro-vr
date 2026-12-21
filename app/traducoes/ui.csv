@@ -102,19 +102,15 @@ INPUT_MOSTRAR_LEITURA,Mostrar leitura,Show readout
 INPUT_MOSTRAR_LEITURA_DESC,"os eixos ao vivo, na tela",live axes on screen
 INPUT_CENTRALIZAR_AJUDA,Clique o analógico esquerdo para centralizar,Click the left stick to recenter
 INPUT_DISPOSITIVO,Meta Touch · porta 1,Meta Touch · port 1
-INPUT_EIXO_ESQ,Analógico esquerdo,Left stick
-INPUT_EIXO_DIR,Analógico direito,Right stick
-INPUT_EIXO_LASER,Laser na tela de baixo,Laser on the bottom screen
 INPUT_EIXO_POSE,Pose dos dois controles,Pose of both controllers
-INPUT_EIXO_CLIQUE,Clique do analógico esq.,Left stick click
-INPUT_EIXO_FIXO,não remapeável,not remappable
 INPUT_DEST_ANALOGICO,ANALÓGICO,ANALOG
 INPUT_DEST_MANCHE,MANCHE,YOKE
 INPUT_DEST_CENTRAR,CENTRAR,RECENTER
 INPUT_DEST_CANETA,CANETA,STYLUS
 INPUT_DEST_TELA,TELA,SCREEN
 INPUT_DEST_NADA,Nada,None
-INPUT_MAPA_AJUDA,Aperte qualquer botão: ele acende aqui,Press any button: it lights up here
+INPUT_MAPA_AJUDA,Aperte um botão para ver. Toque num nome com moldura para trocar,Press a button to see it. Point at a framed name to change it
+INPUT_ESCOLHER,%s: escolha a função,%s: choose what it does
 INPUT_BOTAO_A_DIR,Botão A (direito),A button (right)
 INPUT_BOTAO_B_DIR,Botão B (direito),B button (right)
 INPUT_BOTAO_X_ESQ,Botão X (esquerdo),X button (left)

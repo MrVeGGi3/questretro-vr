@@ -62,7 +62,7 @@ O app fala **português e inglês**, e abre na língua do headset sem ninguém p
 Para trocar à mão: aba **Tela**, primeira linha, "Idioma / Language". A troca vale
 na hora, sem reiniciar.
 
-**Canhoto?** Aba **Input**, primeira linha, "Mão que aponta". Move a caneta do DS e
+**Canhoto?** Aba **Input**, abaixo do mapa, "Mão que aponta". Move a caneta do DS e
 o laser do menu para a esquerda, também na hora (ver "Canhotos" mais abaixo).
 
 ### Acrescentar um idioma
@@ -316,7 +316,7 @@ e isso muda o mapa: o gatilho direito nasce em "Nada" por ser a ponta da caneta.
 
 ### Canhotos: a mão que aponta
 
-Primeira linha da página **Input**: "Mão que aponta — Direita / Esquerda". Move
+Na página **Input**, logo abaixo do mapa: "Mão que aponta — Direita / Esquerda". Move
 **a caneta do DS e o laser do menu** para a mão escolhida, e vale na hora.
 
 A regra do que se move é curta: **ponteiro segue a mão, botão não.** Botão de
@@ -396,14 +396,13 @@ trouxe a primeira lista longa.
 
 ### Remapear os botões
 
-Na página **Input**, toque numa linha e os destinos aparecem ali embaixo dela;
-toque num destino e a linha muda. Os nomes são os que o core dá àquele console —
-"Z Trigger" existe no N64 e não no SNES —, e **Nada** desliga a origem, que é
-como se tira um botão do caminho sem perdê-lo.
+A página **Input** mostra os **dois controles desenhados**, com o que cada botão faz
+naquele console. Toque num botão ou no nome dele, e as opções aparecem logo abaixo;
+toque numa delas e o mapa muda. Os nomes são os que o core dá àquele console —
+"Z Trigger" existe no N64 e não no SNES —, e **Nada** desliga o botão.
 
-No alto da página, um **mapa dos dois controles** mostra o que cada botão faz naquele
-console e acende o que você está apertando; a linha do botão acende junto na lista.
-Com o painel aberto o jogo não recebe nada, então dá para testar à vontade.
+O mapa também acende o que você está apertando. Com o painel aberto o jogo não recebe
+nada, então dá para testar à vontade.
 
 Escolher apontando, em vez de um modo "aperte o botão que você quer", contorna o
 problema que segurava o remap: com o painel aberto o input do jogo fica
@@ -411,13 +410,9 @@ congelado, e um modo de captura teria de distinguir "apertei para escolher" de
 "apertei para jogar". Apontar é o que o laser já sabe fazer.
 
 Os dois analógicos ficam de fora: eles não são botões para o core. O esquerdo do
-SNES vira as quatro direções, e no N64 os dois são eixos de verdade. A página diz
-isso na própria linha — **"não remapeável"**, ao lado do destino —, e a marca não
-é enfeite: sem ela, a única diferença entre uma linha fixa e uma tocável era o
-realce ao apontar, que só aparece para quem **já** apontou. Uma linha que não
-responde ao toque se lê como travada, e foi exatamente esse o relato que trouxe a
-marca para cá (o destino do analógico esquerdo do N64 dizia "MANCHE", o mesmo
-nome do modo logo abaixo, e desligar o modo parecia não destravá-la).
+SNES vira as quatro direções, e no N64 os dois são eixos de verdade. No mapa, o que
+não se troca aparece **sem moldura**: um botão que não responde ao toque se lê como
+travado, e já houve relato disso.
 
 Desligar o guidão devolve o thumbstick ao manche do N64 no mesmo frame — não há
 nada a restaurar à mão, e nunca houve.

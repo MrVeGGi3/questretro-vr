@@ -9,12 +9,11 @@ extends PagBase
 ## (`SET_INPUT_DESCRIPTORS`) e não de tabela escrita aqui — foi o que já me
 ## salvou de mostrar "A" onde o core entende "B".
 ##
-## Os **botões** são remapeáveis: tocar numa linha abre a lista de destinos ali
-## mesmo, embaixo dela, e tocar num destino fecha. Escolher apontando, e não
-## por um modo "aperte um botão", não é preguiça — é o que contorna o problema
-## que segurava o remap: com o painel aberto o input do jogo fica congelado, e
-## um modo de captura precisaria distinguir "apertei para escolher" de "apertei
-## para jogar". Apontar é o que o laser já sabe fazer.
+## Os **botões** se trocam no próprio mapa: tocar num deles abre a lista de destinos
+## logo abaixo, e tocar num destino fecha. Escolher apontando, e não por um modo
+## "aperte um botão", contorna o problema que segurava o remap: com o painel aberto o
+## input do jogo fica congelado, e um modo de captura precisaria distinguir "apertei
+## para escolher" de "apertei para jogar". Apontar é o que o laser já sabe fazer.
 ##
 ## Nada de PopupMenu ou OptionButton aqui: eles abrem em outra janela, e esta
 ## página vive dentro de um SubViewport colado num quad — a janela apareceria
@@ -23,42 +22,19 @@ extends PagBase
 ## Também dá para mudar os ajustes contínuos: a zona morta do D-pad e o guidão
 ## de nave do N64, que troca o thumbstick pela pose das duas mãos.
 
-## Linhas que **não** são remapeáveis, por sistema: os analógicos não são botões
-## para o core. No SNES o esquerdo vira as quatro direções (mostrar o nome de
-## uma só diria que as outras três não estão ligadas); no N64 os dois são eixos
-## de verdade, cabeados direto em `xr_main._input_n64()` sem passar por chave de
-## mapa nenhuma.
+## O que os analógicos fazem em cada sistema. **Não** são remapeáveis: não são botões
+## para o core. No SNES o esquerdo vira as quatro direções; no N64 os dois são eixos de
+## verdade, cabeados direto em `xr_main._input_n64()`.
 ##
-## O destino do analógico esquerdo do N64 diz **ANALÓGICO**, e não "MANCHE", e a
-## troca é o conserto de um relato real: "manche" nomeia o **modo** guidão, e ler
-## a palavra do modo numa linha que não responde ao toque — ainda por cima logo
-## depois de desligar o modo — se lê como sobra travada. A linha nunca foi
-## tocável em sistema nenhum; o que faltava era ela dizer isso.
+## O esquerdo do N64 diz **ANALÓGICO**, e não "MANCHE": essa palavra é o nome do modo
+## guidão, e com o modo desligado ela se lia como sobra travada.
 ##
-## Chaves de tradução, e não texto pronto: `_linha_fixa` joga o que está aqui
-## direto no `Label`, então literal em português apareceria em português também
-## com `--language en`.
-const EIXOS := {
-	"snes": [["INPUT_EIXO_ESQ", "D-PAD"]],
-	"megadrive": [["INPUT_EIXO_ESQ", "D-PAD"]],
-	"nds": [["INPUT_EIXO_ESQ", "D-PAD"], ["INPUT_EIXO_LASER", "INPUT_DEST_CANETA"]],
-	"n64": [["INPUT_EIXO_ESQ", "INPUT_DEST_ANALOGICO"], ["INPUT_EIXO_DIR", "C"]],
-}
-
-## Com o guidão ligado, o manche do N64 sai da pose das mãos e o analógico
-## esquerdo passa a servir de recentro — então as linhas de eixo do N64 deixam
-## de valer e estas as substituem. É aqui, e só aqui, que "MANCHE" aparece: com o
-## modo ligado a palavra descreve o que está de fato acontecendo.
-const EIXOS_GUIDAO := [
-	["INPUT_EIXO_POSE", "INPUT_DEST_MANCHE"],
-	["INPUT_EIXO_CLIQUE", "INPUT_DEST_CENTRAR"],
-	["INPUT_EIXO_DIR", "C"],
-]
-
-## Cor do chip por nome de botão, onde o console tem uma. Casa com o rótulo que
-## o core declara, então serve para os dois sistemas.
-const CORES := {
-	"A": TemaVR.BTN_A, "B": TemaVR.BTN_B, "X": TemaVR.BTN_X, "Y": TemaVR.BTN_Y,
+## Chaves de tradução, e não texto pronto: vão direto para o `text` de um `Label`.
+const ANALOGICOS := {
+	"snes": ["D-PAD", "INPUT_DEST_TELA"],
+	"megadrive": ["D-PAD", "INPUT_DEST_TELA"],
+	"nds": ["D-PAD", "INPUT_DEST_TELA"],
+	"n64": ["INPUT_DEST_ANALOGICO", "C"],
 }
 
 ## Nomes dos botões do SNES, para a página aberta sem jogo.
@@ -73,10 +49,10 @@ const NOMES_SNES := {
 
 var _emu: EmuCore
 var _cfg: ConfigEmu
-var _linhas: VBoxContainer
+var _ajuda: Label
 var _mapa: MapaControle
-var _botoes_linha := {}   ## origem → Button da linha, para acender junto com o mapa
-var _estado := {}         ## último estado das mãos; ver mostrar_controles()
+var _escolhas: VBoxContainer   ## destinos da peça tocada, embaixo do mapa
+var _origem_aberta := ""
 var _secao_dpad: VBoxContainer
 var _secao_guidao: VBoxContainer
 var _bt_perfil: Button
@@ -89,22 +65,20 @@ func _init(cfg: ConfigEmu, emu: EmuCore) -> void:
 	_emu = emu
 	_cfg = cfg
 
-	# Primeiro de tudo, e fora do bloco de perfil de propósito: ser canhoto é
-	# propriedade da pessoa, não do cartucho, e a chave mora em `app/` justamente
-	# para nenhum perfil de jogo sobrescrevê-la.
+	_ajuda = WidgetsVR.mono("INPUT_MAPA_AJUDA")
+	_ajuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	conteudo.add_child(_ajuda)
+	_mapa = MapaControle.new()
+	_mapa.tocado.connect(_ao_tocar_peca)
+	conteudo.add_child(_mapa)
+	_escolhas = VBoxContainer.new()
+	conteudo.add_child(_escolhas)
+	conteudo.add_child(WidgetsVR.divisoria())
+
+	# Fora do bloco de perfil de propósito: ser canhoto é propriedade da pessoa, não do
+	# cartucho, e a chave mora em `app/` para nenhum perfil de jogo sobrescrevê-la.
 	conteudo.add_child(WidgetsVR.campo("INPUT_MAO", "INPUT_MAO_DESC",
 			WidgetsVR.segmentado(cfg, "app/mao_aponta", ["INPUT_MAO_DIR", "INPUT_MAO_ESQ"])))
-	conteudo.add_child(WidgetsVR.divisoria())
-
-	var ajuda := WidgetsVR.mono("INPUT_MAPA_AJUDA")
-	ajuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	conteudo.add_child(ajuda)
-	_mapa = MapaControle.new()
-	conteudo.add_child(_mapa)
-	conteudo.add_child(WidgetsVR.divisoria())
-
-	_linhas = VBoxContainer.new()
-	conteudo.add_child(_linhas)
 
 	# Antes dos ajustes, e não depois: tudo o que vem abaixo pertence ou ao jogo
 	# ou ao geral, e quem mexe num slider precisa saber qual dos dois está
@@ -121,9 +95,8 @@ func _init(cfg: ConfigEmu, emu: EmuCore) -> void:
 	_secao_guidao = _montar_guidao(cfg)
 	conteudo.add_child(_secao_guidao)
 
-	# Ligar o guidão troca a linha do manche na lista acima. Sem isto a página
-	# ficaria mentindo até o painel ser reaberto — e o interruptor está a dois
-	# dedos da lista que ele contradiz.
+	# Os dois mudam rótulos do mapa. Sem isto a página ficaria mentindo até o painel
+	# ser reaberto.
 	cfg.mudou.connect(func(chave: String, _v: Variant) -> void:
 		if chave in ["input/n64_guidao", "app/mao_aponta"]:
 			atualizar())
@@ -286,24 +259,19 @@ func _montar_guidao(cfg: ConfigEmu) -> VBoxContainer:
 	return caixa
 
 
-## Remonta a lista para o sistema da ROM em execução. Chamada pelo MenuRaiz ao
+## Refaz o mapa para o sistema da ROM em execução. Chamada pelo MenuRaiz ao
 ## abrir o painel, porque a ROM pode ter trocado desde a última vez.
 func atualizar() -> void:
-	for filho in _linhas.get_children():
-		filho.queue_free()
 	# A ROM pode ter trocado, e com ela o core: os nomes dos ids são de outro
 	# console agora.
 	_nomes = {}
-	_botoes_linha = {}
+	_fechar_escolhas()
 
 	# A ROM pode ter trocado desde a última abertura do painel, e com ela o
 	# perfil — o botão precisa falar do cartucho que está rodando agora.
 	_atualizar_perfil()
 
 	var sistema := _sistema()
-	var eixos: Array = EIXOS.get(sistema, EIXOS["snes"])
-	if sistema == "n64" and _cfg.obter("input/n64_guidao"):
-		eixos = EIXOS_GUIDAO
 
 	# `tr()` explícito, e não a chave crua: concatenar depois transformaria
 	# "INPUT_DISPOSITIVO · SNES" numa string que o motor não reconhece como chave e
@@ -317,41 +285,13 @@ func atualizar() -> void:
 	_secao_guidao.visible = e_n64
 	_secao_dpad.visible = not e_n64
 
-	# Primeiro o que não se remapeia, depois o que se remapeia: as duas metades
-	# ficam separadas em vez de intercaladas, para não parecer que uma linha de
-	# eixo não respondeu ao toque.
-	for entrada in eixos:
-		_linhas.add_child(_linha_fixa(entrada[0], entrada[1]))
-
-	for entrada in MapaInput.ORIGENS:
-		_linhas.add_child(_linha_botao(sistema, entrada[0], entrada[1]))
-
 	_mapa.rotular(_destinos_do_mapa(sistema))
-	# As linhas são novas: quem estava apertado precisa acender de novo.
-	for origem: String in _botoes_linha:
-		_acender_linha(origem, bool(_estado.get(origem, false)))
 
 
 ## O que as mãos estão fazendo agora. O `xr_main` chama a cada frame com o painel
 ## aberto; com ele aberto o jogo não recebe input, então dá para apertar à vontade.
 func mostrar_controles(estado: Dictionary) -> void:
 	_mapa.refletir(estado)
-	for origem: String in _botoes_linha:
-		var on := bool(estado.get(origem, false))
-		if on != bool(_estado.get(origem, false)):
-			_acender_linha(origem, on)
-	_estado = estado.duplicate()
-
-
-## A linha acende junto porque o mapa some quando a página rola.
-func _acender_linha(origem: String, on: bool) -> void:
-	var fundo: StyleBox = StyleBoxEmpty.new()
-	if on:
-		fundo = TemaVR.caixa(TemaVR.RAISED, TemaVR.RAIO, TemaVR.ACCENT)
-		# O texto da linha começa na borda; sem isto o contorno passa por cima dele.
-		(fundo as StyleBoxFlat).set_expand_margin(SIDE_LEFT, 14)
-		(fundo as StyleBoxFlat).set_expand_margin(SIDE_RIGHT, 14)
-	_botoes_linha[origem].add_theme_stylebox_override("normal", fundo)
 
 
 ## Rótulos do mapa: os botões saem do remap, e o resto é o que o `xr_main` faz com
@@ -361,13 +301,11 @@ func _destinos_do_mapa(sistema: String) -> Dictionary:
 	for entrada in MapaInput.ORIGENS:
 		fora[entrada[0]] = _nome_destino(int(_cfg.obter(_chave(sistema, entrada[0]))))
 
-	if sistema == "n64":
-		fora["esq_stick"] = "INPUT_DEST_CENTRAR" if _cfg.obter("input/n64_guidao") \
-				else "INPUT_DEST_ANALOGICO"
-		fora["dir_stick"] = "C"
-	else:
-		fora["esq_stick"] = "D-PAD"
-		fora["dir_stick"] = "INPUT_DEST_TELA"
+	fora["esq_stick"] = ANALOGICOS[sistema][0]
+	fora["dir_stick"] = ANALOGICOS[sistema][1]
+	if _guidao_ligado():
+		# O manche passa a ser a pose das mãos, e o analógico só recentra.
+		fora["esq_stick"] = "INPUT_DEST_CENTRAR"
 
 	if NavegadorRoms.tem_duas_telas(sistema):
 		# O gatilho da mão que aponta é a caneta encostando, além do que estiver no mapa.
@@ -387,13 +325,13 @@ func _chave(sistema: String, origem: String) -> String:
 ## mostrar *algum* mapa, e é o do sistema que sempre está no APK.
 func _sistema() -> String:
 	var s := _emu.sistema if _emu != null else ""
-	return s if EIXOS.has(s) else "snes"
+	return s if ANALOGICOS.has(s) else "snes"
 
 
 ## Nome de cada id do joypad, como o core declarou. Vazio se o core não declarou
 ## nada — aí a coluna cai no id cru, que é feio mas honesto.
 ##
-## Guardado por remontagem: cada linha e cada destino do seletor pergunta o nome
+## Guardado por remontagem: cada peça e cada destino do seletor pergunta o nome
 ## de um id, e sem o cache isso viraria uma varredura dos descritores por chip.
 func _nomes_do_core() -> Dictionary:
 	if not _nomes.is_empty():
@@ -411,104 +349,34 @@ func _nomes_do_core() -> Dictionary:
 	return fora
 
 
-## Linha de eixo: informação, sem toque. Os analógicos não são botões para o
-## core, então não há destino para escolher.
-##
-## A marca de "não remapeável" não é enfeite. Até ela existir, a única diferença
-## entre esta linha e uma tocável era o `hover` do tema — que só aparece para
-## quem **já** apontou —, e a leitura óbvia de uma linha que não responde ao
-## toque é que ela travou. Dizer a limitação custa uma palavra e evita o relato.
-##
-## Nomeada para o teste achar esta linha e este chip sem depender do idioma: os
-## rótulos traduzem, os nomes de nó não.
-func _linha_fixa(origem: String, destino: String) -> Control:
-	var caixa := HBoxContainer.new()
-	caixa.name = "Eixo_" + origem
-	caixa.add_theme_constant_override("separation", 20)
-	caixa.custom_minimum_size.y = 66
-
-	var lab := Label.new()
-	lab.text = origem
-	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	caixa.add_child(lab)
-
-	var fixa := WidgetsVR.mono("INPUT_EIXO_FIXO")
-	fixa.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	caixa.add_child(fixa)
-
-	var seta := WidgetsVR.mono("→")
-	seta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	caixa.add_child(seta)
-
-	var chip := _chip(destino)
-	chip.name = "Chip_" + origem
-	caixa.add_child(chip)
-	return caixa
+func _guidao_ligado() -> bool:
+	return _sistema() == "n64" and bool(_cfg.obter("input/n64_guidao"))
 
 
-## Linha remapeável: a linha inteira é o alvo do laser, e não só o chip. Mirar
-## um chip de 120 px a dois metros de distância com a mão no ar é bem mais
-## difícil do que mirar a faixa inteira.
-func _linha_botao(sistema: String, origem: String, rotulo: String) -> Control:
-	var caixa := VBoxContainer.new()
-
-	var bt := Button.new()
-	# Nomeado para o teste achar esta origem e não outra: os rótulos mudam com o
-	# idioma do console, o nome da origem não.
-	bt.name = "Origem_" + origem
-	_botoes_linha[origem] = bt
-	bt.custom_minimum_size.y = 66
-	bt.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	# Só o estado normal fica invisível: hover e pressed continuam vindo do tema,
-	# e são eles que dizem que a linha é tocável antes de alguém tocar.
-	bt.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	caixa.add_child(bt)
-
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 20)
-	linha.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# O conteúdo é enfeite dentro do botão: quem recebe o clique é o botão, e um
-	# filho que capturasse o mouse abriria buracos no alvo.
-	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bt.add_child(linha)
-
-	var lab := Label.new()
-	lab.text = rotulo
-	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	linha.add_child(lab)
-
-	var seta := WidgetsVR.mono("→")
-	seta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	linha.add_child(seta)
-
-	var id := int(_cfg.obter(_chave(sistema, origem)))
-	linha.add_child(_chip(_nome_destino(id)))
-
-	var escolhas := VBoxContainer.new()
-	escolhas.visible = false
-	caixa.add_child(escolhas)
-
-	bt.pressed.connect(func() -> void:
-		if escolhas.visible:
-			escolhas.visible = false
-			return
-		_fechar_escolhas()
-		for filho in escolhas.get_children():
-			filho.queue_free()
-		escolhas.add_child(_grade_destinos(sistema, origem))
-		escolhas.visible = true
-	)
-	return caixa
+## Abre os destinos da peça tocada, ou fecha se ela já estava aberta. O título entra
+## no lugar da ajuda, para a grade caber na tela sem rolar.
+func _ao_tocar_peca(origem: String) -> void:
+	var repetido := origem == _origem_aberta
+	_fechar_escolhas()
+	if repetido:
+		return
+	_origem_aberta = origem
+	_mapa.escolher(origem)
+	_ajuda.text = tr("INPUT_ESCOLHER") % tr(MapaInput.rotulo(origem))
+	_ajuda.add_theme_color_override("font_color", TemaVR.INK)
+	_escolhas.add_child(_grade_destinos(_sistema(), origem))
 
 
-## Fecha qualquer seletor aberto. Dois abertos ao mesmo tempo empurrariam a
-## página para baixo duas vezes, e o segundo nasceria fora da tela.
 func _fechar_escolhas() -> void:
-	for linha in _linhas.get_children():
-		if linha is VBoxContainer and linha.get_child_count() > 1:
-			linha.get_child(1).visible = false
+	_origem_aberta = ""
+	_mapa.escolher("")
+	_ajuda.text = "INPUT_MAPA_AJUDA"
+	if _guidao_ligado():
+		_ajuda.text = tr("INPUT_EIXO_POSE") + " → " + tr("INPUT_DEST_MANCHE")
+	_ajuda.add_theme_color_override("font_color", TemaVR.DIM)
+	for filho in _escolhas.get_children():
+		_escolhas.remove_child(filho)
+		filho.queue_free()
 
 
 ## Os destinos possíveis, em grade, com o nome que o **core** dá a cada um. A
@@ -516,7 +384,7 @@ func _fechar_escolhas() -> void:
 ## "Z Trigger" do N64 e não existe no SNES.
 func _grade_destinos(sistema: String, origem: String) -> Control:
 	var grade := GridContainer.new()
-	grade.columns = 4
+	grade.columns = 6
 	grade.add_theme_constant_override("h_separation", 8)
 	grade.add_theme_constant_override("v_separation", 8)
 
@@ -530,7 +398,15 @@ func _grade_destinos(sistema: String, origem: String) -> Control:
 		var bt := Button.new()
 		bt.name = "Destino_%s_%d" % [origem, id]
 		bt.text = _nome_destino(id)
-		bt.custom_minimum_size = Vector2(0, 52)
+		bt.custom_minimum_size = Vector2(0, 60)
+		bt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bt.add_theme_font_size_override("font_size", TemaVR.TXT_DESC)
+		for modo: String in ["normal", "hover", "pressed"]:
+			var sb := TemaVR.caixa(TemaVR.ACCENT if modo == "pressed" else TemaVR.RAISED,
+					TemaVR.RAIO, TemaVR.LINE if modo == "normal" else TemaVR.ACCENT)
+			sb.content_margin_left = 6
+			sb.content_margin_right = 6
+			bt.add_theme_stylebox_override(modo, sb)
 		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bt.toggle_mode = true
 		bt.button_pressed = (id == atual)
@@ -550,7 +426,11 @@ func _grade_destinos(sistema: String, origem: String) -> Control:
 func _destinos_do_core() -> Array:
 	var ids: Array = _nomes_do_core().keys()
 	ids.sort()
-	return ids if not ids.is_empty() else MapaInput.DESTINOS_RESERVA.duplicate()
+	if not ids.is_empty():
+		return ids
+	if _emu == null or _emu.rom_atual.is_empty():
+		return NOMES_SNES.keys()
+	return MapaInput.DESTINOS_RESERVA.duplicate()
 
 
 ## Nome de um destino como o core o chama; o id cru se ele não declarou, e
@@ -563,12 +443,3 @@ func _nome_destino(id: int) -> String:
 		# Sem jogo não há core a quem perguntar, e a página mostra o mapa do SNES.
 		return NOMES_SNES.get(id, "id %d" % id)
 	return nomes.get(id, "id %d" % id)
-
-
-func _chip(destino: String) -> Control:
-	# O core rotula com frase ("A Button (C3)"), não com letra; a cor sai da
-	# primeira palavra, que é onde o nome do botão está nos dois sistemas.
-	var chave := destino.split(" ")[0].to_upper()
-	var c := WidgetsVR.chip(destino, CORES.get(chave, TemaVR.LINE))
-	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return c
