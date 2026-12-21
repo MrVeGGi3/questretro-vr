@@ -27,7 +27,7 @@ const PAGINAS := MenuRaiz.ABAS
 ## É **piso**, e não igualdade como no `test_sala`, porque aqui o número sobe de
 ## forma legítima: com `-- --rom` os dois blocos que hoje saem PULADO passam a
 ## conferir de verdade. Igualdade reprovaria justamente a execução mais completa.
-const CONFERENCIAS_MIN := 195
+const CONFERENCIAS_MIN := 197
 
 ## Onde moram as strings da interface. O teste lê o **CSV**, e não os
 ## `.translation` gerados: é o arquivo que uma pessoa edita, e é nele que uma
@@ -59,6 +59,7 @@ func _ready() -> void:
 	_semear_biblioteca(cfg)
 	await _renderizar_paginas(cfg, emu)
 	await _testar_clique(cfg, emu)
+	await _testar_gatilho_segurado(cfg, emu)
 	await _testar_rolagem(cfg, emu)
 	await _testar_arrasto_alem_da_borda(cfg, emu)
 	await _testar_oclusao(cfg, emu)
@@ -153,6 +154,38 @@ func _testar_clique(cfg: ConfigEmu, emu: EmuCore) -> void:
 				"clique em '%s' na sidebar abre a página (deu '%s')" % [alvo_nome, ativa])
 
 	painel.queue_free()
+
+
+## Com o gatilho seguro, só um botão do seletor pode parecer marcado. O novo acende ao
+## apertar e o antigo solta ao soltar: no headset, os dois ficavam acesos meio segundo.
+func _testar_gatilho_segurado(cfg: ConfigEmu, emu: EmuCore) -> void:
+	var antes := int(cfg.obter("app/mao_aponta"))
+	cfg.definir("app/mao_aponta", 0)
+	var painel := PainelMenu.new(cfg, emu)
+	add_child(painel)
+	painel.abrir()
+	painel.menu.mostrar("MENU_INPUT")
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var dir: Button = null
+	var esq: Button = null
+	for bt: Button in painel.menu.find_children("*", "Button", true, false):
+		if bt.text == "INPUT_MAO_DIR":
+			dir = bt
+		elif bt.text == "INPUT_MAO_ESQ":
+			esq = bt
+	var pos := esq.get_global_rect().get_center()
+	_apertar(painel, pos, true)
+	_conferir(dir.get_theme_stylebox("pressed") == dir.get_theme_stylebox("normal"),
+			"segurando o gatilho num botão, o antigo já aparece desmarcado")
+	_apertar(painel, pos, false)
+	_conferir(esq.button_pressed and not dir.button_pressed
+			and dir.get_theme_stylebox("pressed") != dir.get_theme_stylebox("normal"),
+			"ao soltar, a escolha vale e o seletor volta ao desenho normal")
+
+	painel.queue_free()
+	cfg.definir("app/mao_aponta", antes)
 
 
 ## O conteúdo abaixo da dobra tem que ser alcançável. No headset o laser só
@@ -283,13 +316,17 @@ func _clicar(painel: PainelMenu, pos: Vector2) -> void:
 	mover.position = pos
 	mover.global_position = pos
 	painel.entrada_desktop(mover)
-	for apertado in [true, false]:
-		var ev := InputEventMouseButton.new()
-		ev.button_index = MOUSE_BUTTON_LEFT
-		ev.pressed = apertado
-		ev.position = pos
-		ev.global_position = pos
-		painel.entrada_desktop(ev)
+	_apertar(painel, pos, true)
+	_apertar(painel, pos, false)
+
+
+func _apertar(painel: PainelMenu, pos: Vector2, apertado: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = apertado
+	ev.position = pos
+	ev.global_position = pos
+	painel.entrada_desktop(ev)
 
 
 func _pagina_visivel(menu: MenuRaiz) -> String:

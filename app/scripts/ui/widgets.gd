@@ -138,6 +138,20 @@ static func segmentado(cfg: ConfigEmu, chave: String, opcoes: Array) -> Control:
 		bt.pressed.connect(func() -> void:
 			cfg.definir(chave, (indice == 1) if eh_bool else indice)
 		)
+		# O botão apontado acende ao apertar o gatilho, e o antigo só soltaria ao soltar:
+		# sem isto, os dois aparecem marcados enquanto a pessoa segura.
+		bt.button_down.connect(func() -> void:
+			for outro: Button in botoes:
+				if outro != bt:
+					outro.add_theme_stylebox_override("pressed", outro.get_theme_stylebox("normal"))
+					outro.add_theme_color_override("font_pressed_color",
+							outro.get_theme_color("font_color"))
+		)
+		bt.button_up.connect(func() -> void:
+			for outro: Button in botoes:
+				outro.remove_theme_stylebox_override("pressed")
+				outro.remove_theme_color_override("font_pressed_color")
+		)
 
 	_refletir(cfg, caixa, func(k: String, v: Variant) -> void:
 		if k != chave:
