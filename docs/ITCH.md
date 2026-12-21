@@ -53,7 +53,7 @@ O butler sobe arquivo, mas não cria projeto. Em <https://itch.io/game/new>:
 
 | campo | valor |
 |---|---|
-| Title | QuestRetro |
+| Title | Fliperoom |
 | Short description / tagline | `An arcade that fits in your bedroom — SNES, N64, Mega Drive, Sega CD and DS` |
 | Project URL | `questretrovr` (é o que já está criado) |
 | Classification | **Tool** — é um emulador, não um jogo. Custa alcance (a vitrine de Games é muito maior), e mesmo assim é o rótulo honesto |

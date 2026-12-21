@@ -282,7 +282,7 @@ pessoa liga a chave uma vez. Detalhes que custaram tempo:
 - A tela **por app** (`MANAGE_APP_ALL_FILES_ACCESS_PERMISSION`) **não existe no
   Quest** — resolve para "No activity found". Usamos a lista geral
   (`MANAGE_ALL_FILES_ACCESS_PERMISSION` → `Settings$ManageExternalStorageActivity`),
-  então a pessoa cai numa lista e precisa achar *QuestRetro* nela.
+  então a pessoa cai numa lista e precisa achar *Fliperoom* nela.
 - No `JavaClassWrapper` o construtor Java é exposto pelo **nome simples da
   classe**, não por `new`: `Intent.Intent(acao)` é o `new Intent(action)`.
   Chamar `.new()` dá `Nonexistent function 'new' in base 'JavaClass'`.
@@ -1106,7 +1106,7 @@ adb logcat | grep -i "hw render"     # "libretrogd: hw render em FBO 640x480"
   cores de CPU. Nenhuma dessas variáveis mexe na mira.
 
   O que resta é corredor contra **all-range mode**, ou seja o próprio jogo. Não
-  há nada a corrigir no QuestRetro, no core nem nas opções.
+  há nada a corrigir no Fliperoom, no core nem nas opções.
 
   **As duas lições de método**, que é o que fica:
 

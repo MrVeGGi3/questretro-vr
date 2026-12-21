@@ -51,9 +51,9 @@ convert app/assets/logo.png -resize 200x200 "$TMP/logo.png"
 
 convert "$TMP/bg.png" "$TMP/glow.png" -composite \
 	\( "$TMP/logo.png" \) -geometry +215+48 -composite \
-	-font "$FB" -pointsize 68 -fill '#efecf4' -gravity north -annotate +0+262 'QuestRetro' \
-	-font "$FR" -pointsize 24 -fill '#9a85e8' -gravity north -annotate +0+345 'emulador VR para Meta Quest' \
-	-fill '#2ce8e8' -draw 'rectangle 260,400 370,403' \
+	-font "$FB" -pointsize 68 -fill '#efecf4' -gravity north -annotate +0+262 'Fliperoom' \
+	-font "$FR" -pointsize 24 -fill '#9a85e8' -gravity north -annotate +0+355 'emulador VR para Meta Quest' \
+	-fill '#2ce8e8' -draw 'rectangle 260,406 370,409' \
 	-font "$FB" -pointsize 20 -fill '#b8b0c8' -gravity north -annotate +0+425 'SNES · N64 · MEGA DRIVE · SEGA CD · DS' \
 	"$SAIDA/capa-itch.png"
 echo "capa  : $SAIDA/capa-itch.png"
@@ -70,7 +70,7 @@ fi
 CORRE="godot"
 command -v xvfb-run >/dev/null && CORRE="xvfb-run -a godot"
 
-USUARIO="$HOME/.local/share/godot/app_userdata/QuestRetro"
+USUARIO="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/QuestRetro"
 
 $CORRE --xr-mode off --path app -s res://scripts/loja/banner_sala.gd \
 	-- --tamanho 1920x480 --nome banner_sala >/dev/null 2>&1
@@ -89,7 +89,7 @@ done
 # abaixo do banner, e na imagem ele ainda cairia em cima das linhas de neon que
 # convergem, que é o pior lugar possível para texto claro.
 convert "$USUARIO/banner_sala.png" \
-	-font "$FB" -pointsize 62 -fill '#efecf4' -gravity north -annotate +0+52 'QuestRetro' \
+	-font "$FB" -pointsize 62 -fill '#efecf4' -gravity north -annotate +0+52 'Fliperoom' \
 	"$SAIDA/banner-itch.png"
 echo "banner: $SAIDA/banner-itch.png"
 

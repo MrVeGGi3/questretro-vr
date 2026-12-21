@@ -1,6 +1,10 @@
-# questretro-vr
+# Fliperoom
 
 *[Português](README.md) · **English***
+
+> **Fliperoom is the new name of QuestRetro.** It is the same app and updates in
+> place, saves included. The repository, the APK file, the `com.questretro.vr`
+> package and the `/sdcard/QuestRetro` folder keep the old name.
 
 A **VR-native** emulator for the Meta Quest 3S, built in **Godot 4** on top of
 **libretro** cores. The game runs on a screen you resize from handheld to cinema,
@@ -24,7 +28,7 @@ live.
    install. **Never uninstall to update**: that deletes your saves.
 2. **Grant file access.** Open the menu (hold the left controller's menu button for
    0.5 s), go to **ROMs** and tap **"Allow access"**; in the Android settings that
-   open, find QuestRetro and flip the switch.
+   open, find Fliperoom and flip the switch.
 
    **This step is not optional and it is the one that confuses people most.**
    Without it the app sees neither your games nor your cores — and because cores and

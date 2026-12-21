@@ -311,7 +311,7 @@ func _montar_filtro() -> Control:
 	var caixa := HBoxContainer.new()
 	caixa.add_theme_constant_override("separation", 5)
 
-	var opcoes: Array = [{"rotulo": "Todos", "sistema": ""}]
+	var opcoes: Array = [{"rotulo": "ROMS_TODOS", "sistema": ""}]
 	for sistema: String in NavegadorRoms.NOMES_SISTEMA:
 		opcoes.append({"rotulo": NavegadorRoms.nome_sistema(sistema), "sistema": sistema})
 
