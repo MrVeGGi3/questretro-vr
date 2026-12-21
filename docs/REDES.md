@@ -104,10 +104,10 @@ pergunta.
 
 ## O que fica de fora
 
-**O vidro do menu (Vídeo → Vidro) está no master e ainda não saiu em release.**
-Não entra em material nenhum até sair: quem instala pela itch não o encontra, e
-um post que mostra o que o APK não tem é o atalho mais curto para um comentário
-de "cadê?".
+**O que está no master e ainda não saiu em release.** Quem instala pela itch não
+encontra, e um post que mostra o que o APK não tem é o atalho mais curto para um
+comentário de "cadê?". O vidro do menu (Vídeo → Vidro) saiu na 0.2.0 e já pode
+aparecer.
 
 Pela mesma razão, **Quest 2 e Quest 3 aparecem como "devem funcionar"**, nunca
 como suportados, e o N64 não aparece com o GLideN64. Nas redes ninguém lê o
