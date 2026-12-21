@@ -49,7 +49,7 @@ Sega CD is the only system that needs one extra file: the Mega CD BIOS, in
 language without being asked. To switch by hand: **Screen** tab, first row.
 It applies immediately, no restart.
 
-**Left-handed?** **Input** tab, first row, "Pointing hand". Moves the DS stylus and
+**Left-handed?** **Input** tab, below the controller map, "Pointing hand". Moves the DS stylus and
 the menu laser to the left hand, also immediately.
 
 ## What this APK deliberately does not ship
@@ -84,7 +84,8 @@ The full reasoning, piece by piece, is in [THIRD-PARTY.md](THIRD-PARTY.md).
   that look like an emulator bug.
 - **Per-cartridge physical controls.** The N64 *flight yoke* maps both hands' poses
   onto the stick axes, and the DS stylus is the pointing laser itself. Buttons are
-  remappable, with a per-game profile — the Star Fox map does not follow you into
+  remapped on a drawing of both controllers that lights up as you press, with a
+  per-game profile — the Star Fox map does not follow you into
   Mario 64.
 - **Save states with thumbnails** and undo-on-delete, plus battery SRAM saved
   automatically (every second, in RetroArch's `.srm` format, so saves travel both
