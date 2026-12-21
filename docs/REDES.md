@@ -2,7 +2,7 @@
 
 A itch.io é onde se instala, e o GitHub é onde o projeto mora. As duas redes
 existem para **levar gente até a itch**: nenhuma delas instala nada, e todo post
-termina apontando para <https://veggi3.itch.io/questretrovr>.
+termina apontando para <https://veggi3.itch.io/fliperoom>.
 
 Cada uma faz um trabalho diferente, e é isso que decide o que vai em cada uma:
 

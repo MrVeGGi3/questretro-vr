@@ -39,7 +39,7 @@ GROUND='#16141b'; SURFACE='#1f1c26'; LINE='#383243'
 INK='#efecf4'; DIM='#9992a6'; ACCENT='#9a85e8'; NEON='#2ce8e8'
 
 CONSOLES='SNES · N64 · MEGA DRIVE · SEGA CD · DS'
-LINK='veggi3.itch.io/questretrovr'
+LINK='veggi3.itch.io/fliperoom'
 
 # Véu para assentar texto sobre o render: a cor do fundo da itch, opaca a 85 %,
 # esmaecendo até sumir. Faixa de borda dura parecia tarja, não luz.

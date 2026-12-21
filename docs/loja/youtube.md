@@ -22,7 +22,7 @@ As duas primeiras linhas são o que aparece antes do "mais": o link vai nelas.
 
 ```
 A VR-native emulator for Meta Quest — SNES, N64, Mega Drive, Sega CD and DS on a screen you resize from handheld to cinema.
-Free download: https://veggi3.itch.io/questretrovr
+Free download: https://veggi3.itch.io/fliperoom
 
 Your game floats in an arcade hall, alone in the dark, or in passthrough, in your actual room.
 
@@ -44,7 +44,7 @@ PT:
 
 ```
 Emulador VR-nativo para Meta Quest — SNES, N64, Mega Drive, Sega CD e DS numa tela que você redimensiona de portátil a cinema.
-Download grátis: https://veggi3.itch.io/questretrovr
+Download grátis: https://veggi3.itch.io/fliperoom
 
 O jogo flutua num salão de arcade, sozinho no escuro, ou em passthrough, no seu quarto de verdade.
 
@@ -69,7 +69,7 @@ Tags: `meta quest emulator, quest 3s, vr emulator, snes vr, n64 vr, nintendo ds 
 ```
 Where do I get ROMs? → This app doesn't ship ROMs or point to them. Use dumps of games you own.
 Quest 2 / Quest 3? → Should work, only measured on Quest 3S. Tell me how it runs!
-How to install? → itch.io app or SideQuest: https://veggi3.itch.io/questretrovr
+How to install? → itch.io app or SideQuest: https://veggi3.itch.io/fliperoom
 ```
 
 ## Roteiro do trailer (~60 s, sem narração)
@@ -86,7 +86,7 @@ Música: faixa sem direitos (Biblioteca de áudio do YouTube), nunca trilha de j
 | 36–42 | aba ROMs: biblioteca agrupada por console | A library, not a file list |
 | 42–48 | save state, miniaturas na aba Saves | Save anywhere |
 | 48–54 | aba Cores baixando um core, licença à vista | No PC after install |
-| 54–60 | fim: logo + link | Free · open source · veggi3.itch.io/questretrovr |
+| 54–60 | fim: logo + link | Free · open source · veggi3.itch.io/fliperoom |
 
 A thumbnail definitiva é um quadro do plano 0–4 s; até lá, `docs/loja/redes/youtube-thumbnail.en.png`.
 

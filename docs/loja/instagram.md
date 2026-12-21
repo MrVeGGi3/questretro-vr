@@ -11,7 +11,7 @@ SNES · N64 · Mega Drive · Sega CD · DS
 Free & open source ↓
 ```
 
-Links: `https://veggi3.itch.io/questretrovr` (primeiro) e
+Links: `https://veggi3.itch.io/fliperoom` (primeiro) e
 `https://github.com/MrVeGGi3/questretro-vr`. Foto: `docs/loja/redes/avatar.png`.
 
 ## Carrossel de lançamento (`instagram-1..6.<l>.png`)

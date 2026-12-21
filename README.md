@@ -27,7 +27,7 @@ Para quem só quer usar o app no Quest — nada aqui precisa de computador depoi
 sideload.
 
 1. **Instale o APK**, de um dos dois lugares — é o mesmo arquivo, assinado com a
-   mesma chave: [itch.io](https://veggi3.itch.io/questretrovr), que é por onde o
+   mesma chave: [itch.io](https://veggi3.itch.io/fliperoom), que é por onde o
    sideload de Quest circula e que atualiza sozinho pelo app da loja, ou os
    [Releases](https://github.com/MrVeGGi3/questretro-vr/releases), que trazem as
    notas de cada versão e o `sha256` para conferir o download. Por SideQuest, ou
