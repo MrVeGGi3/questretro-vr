@@ -401,6 +401,10 @@ toque num destino e a linha muda. Os nomes são os que o core dá àquele consol
 "Z Trigger" existe no N64 e não no SNES —, e **Nada** desliga a origem, que é
 como se tira um botão do caminho sem perdê-lo.
 
+No alto da página, um **mapa dos dois controles** mostra o que cada botão faz naquele
+console e acende o que você está apertando; a linha do botão acende junto na lista.
+Com o painel aberto o jogo não recebe nada, então dá para testar à vontade.
+
 Escolher apontando, em vez de um modo "aperte o botão que você quer", contorna o
 problema que segurava o remap: com o painel aberto o input do jogo fica
 congelado, e um modo de captura teria de distinguir "apertei para escolher" de

@@ -112,6 +112,9 @@ INPUT_DEST_ANALOGICO,ANALÓGICO,ANALOG
 INPUT_DEST_MANCHE,MANCHE,YOKE
 INPUT_DEST_CENTRAR,CENTRAR,RECENTER
 INPUT_DEST_CANETA,CANETA,STYLUS
+INPUT_DEST_TELA,TELA,SCREEN
+INPUT_DEST_NADA,Nada,None
+INPUT_MAPA_AJUDA,Aperte qualquer botão: ele acende aqui,Press any button: it lights up here
 INPUT_BOTAO_A_DIR,Botão A (direito),A button (right)
 INPUT_BOTAO_B_DIR,Botão B (direito),B button (right)
 INPUT_BOTAO_X_ESQ,Botão X (esquerdo),X button (left)

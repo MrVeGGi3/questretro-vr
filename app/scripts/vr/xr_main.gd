@@ -924,6 +924,7 @@ func _ler_input_vr(delta: float) -> void:
 		# Com o menu aberto o gatilho direito é clique, não R: congela o jogo.
 		_emu.limpar_input()
 		_esconder_caneta()
+		_painel.menu.mostrar_controles(_estado_controles())
 		_painel_antes = true
 		return
 
@@ -1155,6 +1156,20 @@ func _origem_pressionada(origem: String) -> bool:
 		"esq_grip": return _ctrl_esq.get_float(&"grip") > 0.5
 		"dir_grip": return _ctrl_dir.get_float(&"grip") > 0.5
 	return false
+
+
+## Tudo o que as mãos estão fazendo, para o mapa da página Input.
+func _estado_controles() -> Dictionary:
+	var fora := {
+		"esq_menu": _ctrl_esq.is_button_pressed(&"menu_button"),
+		"esq_stick": _ctrl_esq.get_vector2(&"primary"),
+		"dir_stick": _ctrl_dir.get_vector2(&"primary"),
+		"esq_stick_clique": _ctrl_esq.is_button_pressed(&"primary_click"),
+		"dir_stick_clique": _ctrl_dir.is_button_pressed(&"primary_click"),
+	}
+	for entrada in MapaInput.ORIGENS:
+		fora[entrada[0]] = _origem_pressionada(entrada[0])
+	return fora
 
 
 ## O manche do N64 vem do thumbstick ou da pose dos controles, conforme

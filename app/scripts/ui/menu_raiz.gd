@@ -295,6 +295,13 @@ func mostrar(nome: String) -> void:
 		_realcar(_botoes[chave], chave == nome)
 
 
+## Repassa o estado dos controles à página Input, e só quando ela está à vista.
+func mostrar_controles(estado: Dictionary) -> void:
+	var pag := _paginas["MENU_INPUT"] as PagInput
+	if pag.visible:
+		pag.mostrar_controles(estado)
+
+
 ## Chamada quando o painel abre: relê o que pode ter mudado por fora
 ## (permissão concedida no diálogo do Android, ROM trocada, novos saves).
 func ao_abrir() -> void:

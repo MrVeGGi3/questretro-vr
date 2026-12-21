@@ -27,7 +27,7 @@ const PAGINAS := MenuRaiz.ABAS
 ## É **piso**, e não igualdade como no `test_sala`, porque aqui o número sobe de
 ## forma legítima: com `-- --rom` os dois blocos que hoje saem PULADO passam a
 ## conferir de verdade. Igualdade reprovaria justamente a execução mais completa.
-const CONFERENCIAS_MIN := 197
+const CONFERENCIAS_MIN := 204
 
 ## Onde moram as strings da interface. O teste lê o **CSV**, e não os
 ## `.translation` gerados: é o arquivo que uma pessoa edita, e é nele que uma
@@ -72,6 +72,7 @@ func _ready() -> void:
 	_testar_gatilhos_do_canhoto()
 	await _testar_remap(cfg, emu)
 	await _testar_eixo_fixo(cfg, emu)
+	await _testar_mapa_controle(cfg, emu)
 	await _testar_biblioteca(cfg, emu)
 	await _testar_permissao_chega_depois(cfg, emu)
 	_testar_sistemas_completos()
@@ -859,6 +860,72 @@ func _testar_eixo_fixo(cfg: ConfigEmu, emu: EmuCore) -> void:
 					% [MapaInput.ORIGENS.size(), vistos])
 
 	cfg.definir("input/n64_guidao", guidao_antes)
+	emu.sistema = sistema_antes
+	vp.queue_free()
+	await get_tree().process_frame
+
+
+## O mapa do controle: o botão apertado acende no desenho e na lista, o rótulo segue o
+## remap, e soltar apaga. Quem lê o OpenXR é o `xr_main`; aqui o estado entra pronto.
+func _testar_mapa_controle(cfg: ConfigEmu, emu: EmuCore) -> void:
+	var sistema_antes := emu.sistema
+	emu.sistema = "snes"
+	var vp := SubViewport.new()
+	vp.size = TemaVR.PAINEL
+	add_child(vp)
+	var menu := MenuRaiz.new(cfg, emu)
+	vp.add_child(menu)
+	menu.mostrar("MENU_INPUT")
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var pag := menu._paginas["MENU_INPUT"] as PagInput
+	var mapa := pag._mapa
+	for entrada in MapaInput.ORIGENS:
+		if not MapaControle.PECAS.has(entrada[0]):
+			_conferir(false, "o mapa desenha a origem %s" % entrada[0])
+
+	var fora: Array[String] = []
+	for lab: Label in mapa._rotulos.values():
+		if lab.visible and not Rect2(Vector2.ZERO, mapa.size).encloses(lab.get_rect()):
+			fora.append(lab.name)
+	_conferir(fora.is_empty(), "os rótulos cabem no mapa%s" % (
+			"" if fora.is_empty() else ": " + ", ".join(fora)))
+
+	var estado := {"dir_ax": true, "esq_trigger": true, "esq_stick": Vector2(0.9, 0.3)}
+	menu.mostrar_controles(estado)
+	_conferir(mapa.aceso("dir_ax") and mapa.aceso("esq_trigger") and mapa.aceso("esq_stick")
+			and not mapa.aceso("dir_by") and not mapa.aceso("dir_stick"),
+			"só o que está apertado acende no mapa")
+	var linha := func(origem: String) -> bool:
+		return not pag._botoes_linha[origem].get_theme_stylebox("normal") is StyleBoxEmpty
+	_conferir(linha.call("dir_ax") and not linha.call("dir_by"),
+			"e a linha do botão acende junto na lista")
+
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	_salvar(vp, "input_mapa")
+
+	var chave := MapaInput.chave("snes", "dir_ax")
+	var antes := int(cfg.obter(chave))
+	cfg.definir(chave, MapaInput.NADA)
+	pag.atualizar()
+	_conferir((mapa._rotulos["dir_ax"] as Label).text == "INPUT_DEST_NADA",
+			"remapear troca o rótulo no mapa")
+	_conferir(linha.call("dir_ax"), "e quem segue apertado continua aceso na lista refeita")
+	cfg.definir(chave, antes)
+
+	menu.mostrar_controles({})
+	_conferir(not mapa.aceso("dir_ax") and not mapa.aceso("esq_stick")
+			and not linha.call("dir_ax"), "soltar apaga o mapa e a linha")
+
+	emu.sistema = "nds"
+	pag.atualizar()
+	var gatilho := "esq_trigger" if int(cfg.obter("app/mao_aponta")) == 1 else "dir_trigger"
+	_conferir((mapa._rotulos[gatilho] as Label).text == "INPUT_DEST_CANETA",
+			"no DS o gatilho da mão que aponta aparece como caneta")
+
 	emu.sistema = sistema_antes
 	vp.queue_free()
 	await get_tree().process_frame

@@ -61,9 +61,22 @@ const CORES := {
 	"A": TemaVR.BTN_A, "B": TemaVR.BTN_B, "X": TemaVR.BTN_X, "Y": TemaVR.BTN_Y,
 }
 
+## Nomes dos botões do SNES, para a página aberta sem jogo.
+const NOMES_SNES := {
+	LibretroHost.JOYPAD_B: "B", LibretroHost.JOYPAD_Y: "Y",
+	LibretroHost.JOYPAD_SELECT: "Select", LibretroHost.JOYPAD_START: "Start",
+	LibretroHost.JOYPAD_UP: "↑", LibretroHost.JOYPAD_DOWN: "↓",
+	LibretroHost.JOYPAD_LEFT: "←", LibretroHost.JOYPAD_RIGHT: "→",
+	LibretroHost.JOYPAD_A: "A", LibretroHost.JOYPAD_X: "X",
+	LibretroHost.JOYPAD_L: "L", LibretroHost.JOYPAD_R: "R",
+}
+
 var _emu: EmuCore
 var _cfg: ConfigEmu
 var _linhas: VBoxContainer
+var _mapa: MapaControle
+var _botoes_linha := {}   ## origem → Button da linha, para acender junto com o mapa
+var _estado := {}         ## último estado das mãos; ver mostrar_controles()
 var _secao_dpad: VBoxContainer
 var _secao_guidao: VBoxContainer
 var _bt_perfil: Button
@@ -81,6 +94,13 @@ func _init(cfg: ConfigEmu, emu: EmuCore) -> void:
 	# para nenhum perfil de jogo sobrescrevê-la.
 	conteudo.add_child(WidgetsVR.campo("INPUT_MAO", "INPUT_MAO_DESC",
 			WidgetsVR.segmentado(cfg, "app/mao_aponta", ["INPUT_MAO_DIR", "INPUT_MAO_ESQ"])))
+	conteudo.add_child(WidgetsVR.divisoria())
+
+	var ajuda := WidgetsVR.mono("INPUT_MAPA_AJUDA")
+	ajuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	conteudo.add_child(ajuda)
+	_mapa = MapaControle.new()
+	conteudo.add_child(_mapa)
 	conteudo.add_child(WidgetsVR.divisoria())
 
 	_linhas = VBoxContainer.new()
@@ -274,6 +294,7 @@ func atualizar() -> void:
 	# A ROM pode ter trocado, e com ela o core: os nomes dos ids são de outro
 	# console agora.
 	_nomes = {}
+	_botoes_linha = {}
 
 	# A ROM pode ter trocado desde a última abertura do painel, e com ela o
 	# perfil — o botão precisa falar do cartucho que está rodando agora.
@@ -304,6 +325,56 @@ func atualizar() -> void:
 
 	for entrada in MapaInput.ORIGENS:
 		_linhas.add_child(_linha_botao(sistema, entrada[0], entrada[1]))
+
+	_mapa.rotular(_destinos_do_mapa(sistema))
+	# As linhas são novas: quem estava apertado precisa acender de novo.
+	for origem: String in _botoes_linha:
+		_acender_linha(origem, bool(_estado.get(origem, false)))
+
+
+## O que as mãos estão fazendo agora. O `xr_main` chama a cada frame com o painel
+## aberto; com ele aberto o jogo não recebe input, então dá para apertar à vontade.
+func mostrar_controles(estado: Dictionary) -> void:
+	_mapa.refletir(estado)
+	for origem: String in _botoes_linha:
+		var on := bool(estado.get(origem, false))
+		if on != bool(_estado.get(origem, false)):
+			_acender_linha(origem, on)
+	_estado = estado.duplicate()
+
+
+## A linha acende junto porque o mapa some quando a página rola.
+func _acender_linha(origem: String, on: bool) -> void:
+	var fundo: StyleBox = StyleBoxEmpty.new()
+	if on:
+		fundo = TemaVR.caixa(TemaVR.RAISED, TemaVR.RAIO, TemaVR.ACCENT)
+		# O texto da linha começa na borda; sem isto o contorno passa por cima dele.
+		(fundo as StyleBoxFlat).set_expand_margin(SIDE_LEFT, 14)
+		(fundo as StyleBoxFlat).set_expand_margin(SIDE_RIGHT, 14)
+	_botoes_linha[origem].add_theme_stylebox_override("normal", fundo)
+
+
+## Rótulos do mapa: os botões saem do remap, e o resto é o que o `xr_main` faz com
+## cada analógico em cada console.
+func _destinos_do_mapa(sistema: String) -> Dictionary:
+	var fora := {"esq_menu": "START"}
+	for entrada in MapaInput.ORIGENS:
+		fora[entrada[0]] = _nome_destino(int(_cfg.obter(_chave(sistema, entrada[0]))))
+
+	if sistema == "n64":
+		fora["esq_stick"] = "INPUT_DEST_CENTRAR" if _cfg.obter("input/n64_guidao") \
+				else "INPUT_DEST_ANALOGICO"
+		fora["dir_stick"] = "C"
+	else:
+		fora["esq_stick"] = "D-PAD"
+		fora["dir_stick"] = "INPUT_DEST_TELA"
+
+	if NavegadorRoms.tem_duas_telas(sistema):
+		# O gatilho da mão que aponta é a caneta encostando, além do que estiver no mapa.
+		var gatilho := "esq_trigger" if int(_cfg.obter("app/mao_aponta")) == 1 else "dir_trigger"
+		if int(_cfg.obter(_chave(sistema, gatilho))) == MapaInput.NADA:
+			fora[gatilho] = "INPUT_DEST_CANETA"
+	return fora
 
 
 ## A chave que esta origem usa de verdade: apontando com a esquerda, os gatilhos do
@@ -386,6 +457,7 @@ func _linha_botao(sistema: String, origem: String, rotulo: String) -> Control:
 	# Nomeado para o teste achar esta origem e não outra: os rótulos mudam com o
 	# idioma do console, o nome da origem não.
 	bt.name = "Origem_" + origem
+	_botoes_linha[origem] = bt
 	bt.custom_minimum_size.y = 66
 	bt.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	# Só o estado normal fica invisível: hover e pressed continuam vindo do tema,
@@ -482,11 +554,15 @@ func _destinos_do_core() -> Array:
 
 
 ## Nome de um destino como o core o chama; o id cru se ele não declarou, e
-## "Nada" para a origem desligada.
+## a chave de "Nada" para a origem desligada.
 func _nome_destino(id: int) -> String:
 	if id == MapaInput.NADA:
-		return "Nada"
-	return _nomes_do_core().get(id, "id %d" % id)
+		return "INPUT_DEST_NADA"
+	var nomes := _nomes_do_core()
+	if nomes.is_empty() and (_emu == null or _emu.rom_atual.is_empty()):
+		# Sem jogo não há core a quem perguntar, e a página mostra o mapa do SNES.
+		return NOMES_SNES.get(id, "id %d" % id)
+	return nomes.get(id, "id %d" % id)
 
 
 func _chip(destino: String) -> Control:
