@@ -1,0 +1,74 @@
+<!--
+  Devlog da v0.2.0 na itch.io. Colar no editor do post em "Edit as HTML".
+
+  Título do post: "v0.2.0 — safer saves, and a glass menu"
+
+  Mesmas regras do devlog-v0.1.1.html: só tags que o sanitizador da itch aceita,
+  inglês primeiro, e cada item diz o que a pessoa via, não o que mudou no código.
+-->
+
+<p><strong>If you play Mega Drive or Sega CD, this one is worth updating for.</strong> Battery saves on both could fail to come back in the next session. That is fixed, along with several things that looked broken in the menu.</p>
+
+<p><strong>Update in place, and do not uninstall first:</strong> uninstalling erases your saves. The first time you open a game, its old saves are copied to the new per-console folder, and the originals stay where they were.</p>
+
+<h3>Saves</h3>
+
+<ul>
+  <li><strong>Mega Drive battery saves come back.</strong> The game saved, but the file could be refused the next time you opened it.</li>
+  <li><strong>Sega CD saves survive closing the app.</strong> Progress saved to the console's internal memory was lost when the headset closed the app. It is now written when you press the Meta button or the app is paused.</li>
+  <li><strong>Games with the same name no longer share saves.</strong> Aladdin on SNES and Aladdin on Mega Drive used the same battery save, save states and control profile. Each console now has its own folder.</li>
+  <li><strong>An interrupted write no longer destroys the previous save.</strong></li>
+</ul>
+
+<h3>Games and cores</h3>
+
+<ul>
+  <li><strong>Zipped SNES ROMs open correctly.</strong> They were listed in the library, but started corrupted.</li>
+  <li><strong>The library fills in by itself</strong> after you grant file access. It used to stay empty until you pressed Rescan.</li>
+  <li><strong>On the Cores page, Stop works,</strong> and download messages stay on screen long enough to read.</li>
+  <li><strong>An updated core always replaces the old one.</strong> If both files had the same size, the app kept using the old copy.</li>
+</ul>
+
+<h3>Screen and controls</h3>
+
+<ul>
+  <li><strong>New: a glass menu background.</strong> Turn it on in the Video page to see your game blurred behind the menu, or the room when no game is running. It is off by default.</li>
+  <li><strong>The screen opens in front of you,</strong> whichever way you are facing.</li>
+  <li><strong>A bar shows that the menu button is held, not tapped.</strong> A short tap is still Start.</li>
+  <li><strong>The Native aspect ratio is now the one the console asks for.</strong> It always came out as 4:3.</li>
+  <li><strong>On the DS, pointing with your left hand no longer presses L</strong> on every touch. L moves to the right trigger in that case.</li>
+</ul>
+
+<hr>
+
+<p><strong>Se você joga Mega Drive ou Sega CD, vale atualizar.</strong> O save de bateria dos dois podia não voltar na sessão seguinte. Isso foi corrigido, junto de várias coisas que pareciam quebradas no menu.</p>
+
+<p><strong>Atualize por cima, sem desinstalar antes:</strong> desinstalar apaga os seus saves. Na primeira vez que você abre um jogo, os saves antigos dele são copiados para a nova pasta do console, e os originais continuam onde estavam.</p>
+
+<h3>Saves</h3>
+
+<ul>
+  <li><strong>O save de bateria do Mega Drive volta.</strong> O jogo salvava, mas o arquivo podia ser recusado na vez seguinte.</li>
+  <li><strong>O save do Sega CD sobrevive a fechar o app.</strong> O progresso salvo na memória interna do console se perdia quando o headset encerrava o app. Agora ele é gravado quando você aperta o botão Meta ou o app é pausado.</li>
+  <li><strong>Jogos de mesmo nome não dividem mais o save.</strong> Aladdin de SNES e Aladdin de Mega Drive usavam o mesmo save de bateria, os mesmos save states e o mesmo perfil de controle. Agora cada console tem a sua pasta.</li>
+  <li><strong>Uma gravação interrompida não destrói mais o save anterior.</strong></li>
+</ul>
+
+<h3>Jogos e cores</h3>
+
+<ul>
+  <li><strong>ROM de SNES em <code>.zip</code> abre direito.</strong> Ela aparecia na biblioteca, mas o jogo começava corrompido.</li>
+  <li><strong>A biblioteca se preenche sozinha</strong> depois que você concede o acesso aos arquivos. Antes ficava vazia até você tocar em Reescanear.</li>
+  <li><strong>Na página Cores, "Parar" funciona,</strong> e as mensagens do download ficam na tela o bastante para ler.</li>
+  <li><strong>Um core atualizado sempre substitui o antigo.</strong> Quando os dois arquivos tinham o mesmo tamanho, o app continuava usando a cópia velha.</li>
+</ul>
+
+<h3>Tela e controles</h3>
+
+<ul>
+  <li><strong>Novo: fundo de vidro no menu.</strong> Ligue na página Vídeo para ver o jogo borrado atrás do menu, ou a sala quando não há jogo aberto. Vem desligado.</li>
+  <li><strong>A tela abre à sua frente,</strong> para onde quer que você esteja virado.</li>
+  <li><strong>Uma barra mostra que o botão de menu é de segurar.</strong> O toque curto continua sendo Start.</li>
+  <li><strong>A proporção Nativa agora é a que o console pede.</strong> Antes saía sempre em 4:3.</li>
+  <li><strong>No DS, apontar com a mão esquerda não aperta mais L</strong> a cada toque. Nesse caso o L passa para o gatilho direito.</li>
+</ul>
