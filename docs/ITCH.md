@@ -8,7 +8,8 @@ e sem ROM dentro.
 Conta: **`veggi3`**. Alvo do butler: **`veggi3/fliperoom:android`**.
 Página: <https://veggi3.itch.io/fliperoom>
 
-**A URL é `fliperoom`, e não coincide com o nome do repositório (`questretro-vr`).**
+**A URL é `fliperoom`, igual ao nome do repositório público.**
+Até a 0.2.0 era `questretrovr`: a página redireciona, mas o butler não.
 Errar isso não produz erro claro: o butler responde `invalid game`, que soa como
 problema de permissão ou de login. O jeito de distinguir é que um jogo que existe e
 ainda não tem build responde `No channel found` — mensagem diferente, e é ela que
@@ -76,7 +77,7 @@ E o bloco de metadados, que a itch mostra na lateral como "More information":
 | Languages | English, Português (Brasil) |
 | Inputs | marcar suporte a **VR** e a controle; o app não usa teclado nem mouse no headset |
 | License | MIT |
-| Links | `Source code` → <https://github.com/MrVeGGi3/questretro-vr> |
+| Links | `Source code` → <https://github.com/MrVeGGi3/fliperoom> |
 
 O link para o GitHub vai **nos metadados**, e não só no corpo: é ali que quem procura
 a fonte olha primeiro, e é o que separa este app dos APKs anônimos que circulam no

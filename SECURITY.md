@@ -2,7 +2,7 @@
 
 ## Como reportar
 
-Use o **[Report a vulnerability](https://github.com/MrVeGGi3/questretro-vr/security/advisories/new)**
+Use o **[Report a vulnerability](https://github.com/MrVeGGi3/fliperoom/security/advisories/new)**
 do GitHub, que abre um canal privado. Não abra issue pública para falha de
 segurança.
 

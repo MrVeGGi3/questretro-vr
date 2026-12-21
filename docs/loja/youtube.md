@@ -37,7 +37,7 @@ Built and measured on Quest 3S. Quest 2/3 should work and weren't measured.
 
 Homebrew shown: <title> by <author> — <link>
 
-Source code (MIT): https://github.com/MrVeGGi3/questretro-vr
+Source code (MIT): https://github.com/MrVeGGi3/fliperoom
 ```
 
 PT:
@@ -59,7 +59,7 @@ Feito e medido no Quest 3S. Quest 2/3 devem funcionar e não foram medidos.
 
 Homebrew no vídeo: <título> por <autor> — <link>
 
-Código-fonte (MIT): https://github.com/MrVeGGi3/questretro-vr
+Código-fonte (MIT): https://github.com/MrVeGGi3/fliperoom
 ```
 
 Tags: `meta quest emulator, quest 3s, vr emulator, snes vr, n64 vr, nintendo ds vr, retro gaming vr, libretro, godot, open source`

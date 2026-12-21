@@ -14,8 +14,8 @@ cd "$(dirname "$0")/.."
 RAIZ="$PWD"
 
 APK="${1:-$RAIZ/dist/questretro-vr-release.apk}"
-# `fliperoom`: é a URL que o projeto de fato tem na itch, e ela não
-# coincide com o nome do repositório. Errar aqui não dá erro claro — o butler
+# `fliperoom`: é a URL que o projeto tem na itch. Era `questretrovr` até a 0.2.0,
+# e o butler não segue o redirecionamento. Errar aqui não dá erro claro — ele
 # responde "invalid game", que soa como problema de permissão.
 ALVO="${QUESTRETRO_ITCH:-veggi3/fliperoom}"
 

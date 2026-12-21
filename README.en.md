@@ -3,7 +3,7 @@
 *[Português](README.md) · **English***
 
 > **Fliperoom is the new name of QuestRetro.** It is the same app and updates in
-> place, saves included. The repository, the APK file, the `com.questretro.vr`
+> place, saves included. The APK file, the `com.questretro.vr`
 > package and the `/sdcard/QuestRetro` folder keep the old name.
 
 A **VR-native** emulator for the Meta Quest 3S, built in **Godot 4** on top of
@@ -23,7 +23,7 @@ live.
 
 ## Install and play
 
-1. **Install the APK** from [Releases](https://github.com/MrVeGGi3/questretro-vr/releases),
+1. **Install the APK** from [Releases](https://github.com/MrVeGGi3/fliperoom/releases),
    via SideQuest or `adb install -r questretro-vr-release.apk`. The `-r` updates over an existing
    install. **Never uninstall to update**: that deletes your saves.
 2. **Grant file access.** Open the menu (hold the left controller's menu button for
