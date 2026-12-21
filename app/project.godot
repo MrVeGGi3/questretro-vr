@@ -5,6 +5,8 @@ config_version=5
 
 [application]
 
+; O app se chama Fliperoom (ver package/name no export_presets.cfg). Este nome fica
+; porque é ele que nomeia a pasta de dados no desktop, onde estão saves e configuração.
 config/name="QuestRetro"
 run/main_scene="res://cenas/vr_main.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")

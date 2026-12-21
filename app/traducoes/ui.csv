@@ -34,7 +34,7 @@ ROMS_N_ROMS,%d ROMs,%d ROMs
 ROMS_PASTA_VAZIA,pasta vazia,empty folder
 ROMS_MOSTRAR_MAIS,Mostrar mais %d,Show %d more
 ROMS_VAZIO_AJUDA,"Nenhum jogo encontrado. Copie ROMs para o aparelho e toque em “Reescanear”, ou use “Pastas” para abrir uma ROM pelo caminho.","No games found. Copy ROMs to the headset and tap “Rescan”, or use “Folders” to open a ROM by path."
-ROMS_BANNER_PERMISSAO,"Sem acesso ao armazenamento: /sdcard não abre e as ROMs de lá não aparecem. Toque em “Permitir acesso”, ache QuestRetro na lista de Ajustes e ligue a chave. Sem isso, só a pasta do app funciona — e nela dá para pôr ROMs por adb.","No storage access: /sdcard will not open and the ROMs there will not show up. Tap “Grant access”, find QuestRetro in the Settings list and turn the switch on. Without it only the app's own folder works — and you can put ROMs there over adb."
+ROMS_BANNER_PERMISSAO,"Sem acesso ao armazenamento: /sdcard não abre e as ROMs de lá não aparecem. Toque em “Permitir acesso”, ache Fliperoom na lista de Ajustes e ligue a chave. Sem isso, só a pasta do app funciona — e nela dá para pôr ROMs por adb.","No storage access: /sdcard will not open and the ROMs there will not show up. Tap “Grant access”, find Fliperoom in the Settings list and turn the switch on. Without it only the app's own folder works — and you can put ROMs there over adb."
 TELA_IDIOMA,Idioma / Language,Idioma / Language
 TELA_PREDEFINICAO,Predefinição,Preset
 TELA_CENTRALIZAR,Centralizar,Recenter
@@ -129,7 +129,7 @@ SAVES_VAZIO,vazio,empty
 SAVES_SEM_IMAGEM,sem imagem,no image
 CORES_AVISO,"Os cores são de terceiros e não vão no APK: cada um tem a sua licença, e é você quem escolhe trazê-lo. Baixados de buildbot.libretro.com.","Cores are third-party and are not bundled in the APK: each has its own license, and bringing one in is your choice. Downloaded from buildbot.libretro.com."
 CORES_FORA_DO_HEADSET,Fora do headset os cores vêm de res://cores — ver o README.,Outside the headset cores come from res://cores — see the README.
-CORES_BANNER_PERMISSAO,"Para baixar e usar cores é preciso liberar o acesso aos arquivos: eles ficam em /sdcard/QuestRetro/cores, fora do app. Toque em “Permitir acesso”, ache QuestRetro na lista de Ajustes e ligue a chave.","Downloading and using cores requires file access: they live in /sdcard/QuestRetro/cores, outside the app. Tap “Grant access”, find QuestRetro in the Settings list and turn the switch on."
+CORES_BANNER_PERMISSAO,"Para baixar e usar cores é preciso liberar o acesso aos arquivos: eles ficam em /sdcard/QuestRetro/cores, fora do app. Toque em “Permitir acesso”, ache Fliperoom na lista de Ajustes e ligue a chave.","Downloading and using cores requires file access: they live in /sdcard/QuestRetro/cores, outside the app. Tap “Grant access”, find Fliperoom in the Settings list and turn the switch on."
 CORES_BAIXAR,Baixar,Download
 CORES_REMOVER,Remover,Remove
 CORES_PARAR,Parar,Stop

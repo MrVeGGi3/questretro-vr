@@ -363,7 +363,7 @@ func _marca() -> Control:
 		col.add_child(img)
 
 	var nome := Label.new()
-	nome.text = "QuestRetro"
+	nome.text = "Fliperoom"
 	nome.add_theme_font_size_override("font_size", 28)
 	col.add_child(nome)
 
